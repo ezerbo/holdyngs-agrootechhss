@@ -1,0 +1,33 @@
+# env & secrets
+.env
+*.local
+# java
+backend/target/
+# python
+worker/__pycache__/
+worker/**/__pycache__/
+worker/.venv/
+*.pyc
+# node
+frontend/node_modules/
+frontend/.next/
+# os
+.DS_Store
+
+# IntelliJ HTTP client secrets
+http-client.private.env.json
+
+# Soil samples (farmers' locations) and practice training runs: see ML-TRAINING.md
+worker/data/
+worker/practice/
+
+# local tooling
+.venv/
+.idea/
+.playwright-mcp/
+.claude/settings.local.json
+*.iml
+# stray contents of an unpacked jar
+backend/META-INF/
+# TypeScript incremental build cache
+*.tsbuildinfo

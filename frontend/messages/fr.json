@@ -1,0 +1,78 @@
+{
+  "nav": {
+    "home": "Accueil", "how": "Fonctionnement", "price": "Tarifs", "contact": "Contact",
+    "login": "Connexion", "register": "Commencer", "dashboard": "Tableau de bord", "logout": "Déconnexion"
+  },
+  "hero": {
+    "title": "Connaissez votre sol, choisissez la bonne culture !",
+    "subtitle": "Analyse de sol par satellite et recommandations culturales pour votre exploitation.",
+    "cta1": "Analyser mon terrain", "cta2": "Fonctionnement"
+  },
+  "how": {
+    "title": "Fonctionnement",
+    "step1": { "title": "Dessinez votre champ", "desc": "Tracez les limites de votre parcelle sur la carte." },
+    "step2": { "title": "Choisissez vos cultures", "desc": "Sélectionnez les cultures qui vous intéressent." },
+    "step3": { "title": "Recevez votre analyse", "desc": "Obtenez des données de sol issues de satellites et des scores de convenance." }
+  },
+  "pricing": {
+    "title": "Tarif simple et unique",
+    "desc": "Un forfait par analyse. Sans abonnement.",
+    "cta": "Lancer mon analyse"
+  },
+  "stepper": { "parcel": "Parcelle", "crops": "Cultures", "payment": "Paiement" },
+  "farm": {
+    "title": "Délimitez votre parcelle",
+    "instructions": "Cliquez sur la carte pour placer les sommets de la limite. Fermez le polygone avec le bouton (min. 3 points).",
+    "name": "Nom de la parcelle", "namePlaceholder": "Ex : Champ nord",
+    "area": "Superficie", "undo": "Annuler", "reset": "Réinitialiser", "close": "Fermer le polygone", "next": "Suivant"
+  },
+  "crops": {
+    "title": "Cultures souhaitées",
+    "search": "Rechercher…", "selected": "sélectionnées",
+    "back": "Retour", "next": "Suivant"
+  },
+  "payment": {
+    "title": "Récapitulatif & Paiement",
+    "farm": "Parcelle", "area": "Superficie", "crops": "Cultures", "amount": "Montant",
+    "pay": "Payer avec Orange Money", "back": "Retour", "processing": "Traitement en cours…"
+  },
+  "auth": {
+    "name": "Nom complet", "email": "Adresse e-mail", "password": "Mot de passe", "phone": "Numéro de téléphone",
+    "login": {
+      "title": "Bienvenue", "submit": "Se connecter",
+      "noAccount": "Pas encore de compte ?", "register": "S'inscrire"
+    },
+    "register": {
+      "title": "Créez votre compte", "submit": "Créer le compte",
+      "hasAccount": "Déjà inscrit ?", "login": "Se connecter"
+    }
+  },
+  "dashboard": {
+    "title": "Mes Analyses", "new": "Nouvelle analyse",
+    "empty": "Aucune analyse. Commencez par analyser votre terrain.",
+    "col": { "farm": "Parcelle", "area": "Superficie (ha)", "status": "Statut", "payment": "Paiement", "date": "Date", "action": "" },
+    "view": "Voir"
+  },
+  "status": {
+    "AWAITING_PAYMENT": "En attente de paiement", "QUEUED": "En file",
+    "RUNNING": "En cours", "DONE": "Terminée", "FAILED": "Échouée"
+  },
+  "payment_status": { "PENDING": "En attente", "PAID": "Payé", "FAILED": "Échoué", "REFUNDED": "Remboursé" },
+  "verdict": {
+    "RECOMMENDED": "Recommandé",
+    "POSSIBLE_WITH_AMENDMENTS": "Avec amendements",
+    "NOT_ADVISED": "Déconseillé"
+  },
+  "detail": {
+    "backToDashboard": "← Retour au tableau de bord",
+    "payNow": "Payer maintenant",
+    "refresh": "Actualiser",
+    "processing": "Votre analyse est en cours de traitement…",
+    "soil": "Analyse du sol", "recommendations": "Recommandations culturales",
+    "accuracy": "Précision du modèle", "r2": "R²", "rmse": "RMSE",
+    "downloadReport": "Télécharger le rapport PDF",
+    "rank": "Rang", "crop": "Culture", "score": "Score", "verdict": "Verdict", "desired": "Souhaitée",
+    "zone": "Zone", "areaHa": "Superficie (ha)", "element": "Élément", "value": "Valeur", "rating": "Notation"
+  },
+  "footer": { "tagline": "Semons la donnée, récoltons le futur !" }
+}

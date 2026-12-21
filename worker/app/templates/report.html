@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head><meta charset="utf-8"><style>
+  @page { size: A4; margin: 18mm; }
+  body { font-family: sans-serif; color:#1F2937; }
+  h1 { color:#14532D; } h2 { color:#1E7A3C; border-bottom:2px solid #1E7A3C; padding-bottom:4px; }
+  .brand { font-size:12px; letter-spacing:2px; color:#1E7A3C; font-weight:bold; }
+  table { width:100%; border-collapse:collapse; font-size:12px; margin:8px 0; }
+  th { background:#14532D; color:#fff; text-align:left; padding:5px; }
+  td { border-bottom:1px solid #ddd; padding:5px; }
+  .low{color:#B3261E;font-weight:bold}.acc{color:#B26A00;font-weight:bold}.good{color:#14532D;font-weight:bold}
+</style></head>
+<body>
+  <div class="brand">HOLDYNGS AGROOTECHHSS · HAGROTECHHS</div>
+  <h1>{{ t.report_title }}</h1>
+  <p>{{ t.farm }}: <b>{{ farm_name }}</b> — {{ area_ha }} ha · {{ t.date }}: {{ date }}</p>
+  <p>{{ t.reliability }}: R² = {{ model_r2 }}</p>
+
+  <h2>{{ t.soil }}</h2>
+  <table>
+    <tr><th>{{ t.element }}</th>{% for z in zones %}<th>{{ z }}</th>{% endfor %}<th>{{ t.reference }}</th></tr>
+    {% for row in soil_rows %}
+    <tr><td>{{ row.label }}</td>
+      {% for cell in row.cells %}<td class="{{ cell.cls }}">{{ cell.value }} {{ cell.rating }}</td>{% endfor %}
+      <td>{{ row.reference }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>{{ t.crops }}</h2>
+  <table>
+    <tr><th>{{ t.crop }}</th><th>{{ t.score }}</th><th>{{ t.verdict }}</th><th>{{ t.advice }}</th></tr>
+    {% for r in recos %}
+    <tr>
+      <td>{% if r.is_desired %}★ {% endif %}<b>{{ r.crop }}</b></td>
+      <td>{{ (r.score * 100)|round|int }}&nbsp;%</td>
+      <td>{{ r.verdict }}</td>
+      <td style="font-size:11px">{{ r.rationale }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p style="font-size:10px;color:#666">★ {{ t.your_choice }}</p>
+
+  <p style="font-size:10px;color:#666;margin-top:16px">
+    {{ t.disclaimer }}
+  </p>
+</body>
+</html>

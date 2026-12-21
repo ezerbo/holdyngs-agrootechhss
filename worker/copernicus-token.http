@@ -1,0 +1,44 @@
+### Copernicus Data Space: OAuth2 token (client credentials, Sentinel Hub OAuth client)
+# Create the client at https://shapps.dataspace.copernicus.eu/dashboard/#/account/settings
+POST {{identity_url}}/auth/realms/CDSE/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id={{client_id}}&client_secret={{client_secret}}
+
+> {%
+    client.test("token issued", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+    client.global.set("access_token", response.body.access_token);
+%}
+
+### Copernicus Data Space: OAuth2 token (password grant, CDSE account, public client)
+POST {{identity_url}}/auth/realms/CDSE/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=cdse-public&username={{username}}&password={{password}}
+
+> {%
+    client.test("token issued", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+    client.global.set("access_token", response.body.access_token);
+%}
+
+### Sanity check: use the token against the Sentinel Hub Process API (tiny request)
+POST {{process_url}}
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+Accept: image/tiff
+
+{
+  "input": {
+    "bounds": {
+      "bbox": [-1.55, 12.35, -1.54, 12.36],
+      "properties": {"crs": "http://www.opengis.net/def/crs/EPSG/0/4326"}
+    },
+    "data": [{"type": "sentinel-2-l2a", "dataFilter": {"mosaickingOrder": "leastCC"}}]
+  },
+  "output": {"width": 8, "height": 8, "responses": [{"identifier": "default", "format": {"type": "image/tiff"}}]},
+  "evalscript": "//VERSION=3\nfunction setup(){return{input:[\"B04\"],output:{bands:1}}}\nfunction evaluatePixel(s){return[s.B04]}"
+}

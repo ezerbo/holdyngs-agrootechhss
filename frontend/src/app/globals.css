@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #F4F7F4;
+    color: #1F2937;
+    line-height: 1.55;
+  }
+  h1, h2, h3 { line-height: 1.15; letter-spacing: -0.015em; }
+  input, select {
+    font: inherit;
+    background: #fff;
+  }
+  input:focus, select:focus { outline: none; border-color: #1E7A3C; }
+}
+
+@layer components {
+  .btn {
+    @apply inline-block border-none cursor-pointer font-bold text-sm px-6 py-3 rounded-full no-underline transition-transform duration-100 ease-in;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-vert  { @apply bg-foret text-white; }
+  .btn-ghost { @apply bg-white text-foret border-2 border-foret; }
+  .btn-om    { @apply bg-om text-white; }
+  .pick {
+    @apply border border-ligne bg-white rounded-full px-4 py-2 font-bold text-sm cursor-pointer text-ink transition-colors;
+  }
+  .pick.on   { @apply bg-foret text-white border-foret; }
+  .card      { @apply bg-white border border-ligne rounded-2xl p-6; }
+  .eyebrow   { @apply text-xs font-bold tracking-widest uppercase text-vert; }
+  .cat       { @apply text-[.72rem] font-black tracking-[.12em] uppercase text-vert border-b-2 border-ligne pb-1 mt-3 mb-2; }
+  .app-f     { @apply inline-block text-[.7rem] font-black px-2 py-px rounded-full ml-1 bg-[#FDECEC] text-[#B3261E]; }
+  .app-p     { @apply inline-block text-[.7rem] font-black px-2 py-px rounded-full ml-1 bg-[#FFF4E0] text-[#B26A00]; }
+  .app-b     { @apply inline-block text-[.7rem] font-black px-2 py-px rounded-full ml-1 bg-vert-clair text-foret; }
+  .chip-done { @apply bg-vert-clair text-foret; }
+  .chip-run  { @apply bg-[#FFF4E0] text-[#B26A00]; }
+  .chip-wait { @apply bg-[#FDECEC] text-[#B3261E]; }
+  .chip      { @apply inline-block text-xs font-bold px-3 py-1 rounded-full; }
+  .score-bar { @apply h-2 rounded-full bg-ligne overflow-hidden; }
+  .wrap      { @apply max-w-wrap mx-auto px-5; }
+}

@@ -1,0 +1,61 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/holdyngs}
+    username: ${POSTGRES_USER:dev}
+    password: ${POSTGRES_PASSWORD:dev}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-me-dev-secret-at-least-32-bytes-long-000}
+    access-ttl-min: ${JWT_ACCESS_TTL_MIN:15}
+    refresh-ttl-days: ${JWT_REFRESH_TTL_DAYS:14}
+  cors-origins: ${APP_CORS_ORIGINS:http://localhost:3000}
+  worker-service-token: ${WORKER_SERVICE_TOKEN:dev-worker-service-token}
+  mail-from: ${MAIL_FROM:no-reply@holdyngsagrootechhss.com}
+  # Base of the links sent by email (verification, password reset).
+  frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:3000}
+  # Where this API is reachable from the outside — the aggregator posts its webhook here.
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
+
+  payment:
+    # 'mock' (default) drives checkout through the app's own /pay/mock screen so the whole
+    # flow can be exercised without money moving. Set PAYMENT_GATEWAY=orange in production.
+    gateway: ${PAYMENT_GATEWAY:mock}
+
+  orange:
+    # Empty locally so the MOCK_MODE smoke test can post an unsigned callback.
+    # Set ORANGE_MONEY_WEBHOOK_SECRET in every deployed environment.
+    webhook-secret: ${ORANGE_MONEY_WEBHOOK_SECRET:}
+    base-url: ${ORANGE_MONEY_BASE_URL:}
+    merchant-id: ${ORANGE_MONEY_MERCHANT_ID:}
+    api-key: ${ORANGE_MONEY_API_KEY:}
+
+  storage:
+    endpoint: ${S3_ENDPOINT:http://localhost:9000}
+    # MinIO signs against us-east-1 by default; Cloudflare R2 expects 'auto'.
+    region: ${S3_SIGNING_REGION:us-east-1}
+    bucket: ${S3_BUCKET:holdyngs}
+    access-key: ${S3_ACCESS_KEY:minioadmin}
+    secret-key: ${S3_SECRET_KEY:minioadmin}
+    url-ttl-minutes: ${S3_URL_TTL_MINUTES:15}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

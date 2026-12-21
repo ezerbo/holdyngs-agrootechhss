@@ -1,0 +1,3 @@
+
+# output of "npm run build:check" (kept out of the dev server .next)
+.next-build/
