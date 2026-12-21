@@ -4,9 +4,9 @@ import com.holdyngs.agrootechhss.domain.AnalysisPrice;
 import com.holdyngs.agrootechhss.dto.Dtos.*;
 import com.holdyngs.agrootechhss.repo.AnalysisPriceRepository;
 import com.holdyngs.agrootechhss.repo.UserRepository;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -25,8 +25,8 @@ public class PricingService {
     }
 
     /** History (immutable): newest first. */
-    public List<PriceView> history() {
-        return prices.findAllByOrderByEffectiveFromDesc().stream().map(this::toView).toList();
+    public PageResponse<PriceView> history(Pageable pageable) {
+        return PageResponse.of(prices.findAll(pageable), this::toView);
     }
 
     /** Setting a new price ALWAYS inserts a new row (never update/delete) to keep the audit trail. */

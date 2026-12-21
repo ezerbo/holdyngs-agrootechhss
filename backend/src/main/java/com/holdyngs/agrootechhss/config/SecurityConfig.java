@@ -46,7 +46,15 @@ public class SecurityConfig {
                 // (otherwise it is reached with the "anonymousUser" principal instead of a user id).
                 .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/logout",
                                  "/api/auth/verify-email", "/api/auth/resend-verification",
-                                 "/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
+                                 "/api/auth/forgot-password", "/api/auth/reset-password",
+                                 // Cookieless native-client sessions (MobileAuthController).
+                                 "/api/auth/token", "/api/auth/token/register",
+                                 "/api/auth/refresh", "/api/auth/revoke").permitAll()
+                // Crop catalogue for the customer's picker (web and mobile); not sensitive.
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/crops").permitAll()
+                // Report download: anonymous only so a signed-out browser can be redirected to
+                // the login page; the controller itself refuses anyone but the owner.
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/analyses/*/report").permitAll()
                 .requestMatchers("/api/pricing/current", "/api/webhooks/**",
                                  "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/internal/**").permitAll()   // secured by service-token header (see InternalJobController)

@@ -90,6 +90,93 @@ class PaymentAndReportTest extends AbstractIntegrationTest {
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
+    /** A browser followed a plain link: send it to the frontend's error page, not raw JSON. */
+    @Test
+    void aBrowserIsRedirectedToTheErrorPageBeforeTheWorkerHasProducedOne() {
+        HttpHeaders api = registerAndAuth();
+        String analysisId = createAnalysis(api);
+        HttpHeaders auth = browser(api);
+
+        ResponseEntity<String> resp = rest.exchange("/api/analyses/" + analysisId + "/report?lang=en",
+                HttpMethod.GET, new HttpEntity<>(auth), String.class);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.FOUND);
+        assertThat(resp.getHeaders().getLocation()).hasToString(
+                "http://localhost:3000/en/report-unavailable?analysisId=" + analysisId + "&reason=not-ready");
+    }
+
+    /** Unknown ?lang= falls back to the account's preferred locale (registered as fr). */
+    @Test
+    void reportErrorRedirectUsesTheAccountLocaleForAnUnknownLang() {
+        HttpHeaders api = registerAndAuth();
+        String analysisId = createAnalysis(api);
+        HttpHeaders auth = browser(api);
+
+        ResponseEntity<String> resp = rest.exchange("/api/analyses/" + analysisId + "/report?lang=xx",
+                HttpMethod.GET, new HttpEntity<>(auth), String.class);
+        assertThat(resp.getHeaders().getLocation().getPath()).isEqualTo("/fr/report-unavailable");
+    }
+
+    /** Someone else's analysis looks exactly like one that doesn't exist. */
+    @Test
+    void aStrangersBrowserGetsTheSameNotFoundPageAsForAMissingAnalysis() {
+        HttpHeaders owner = registerAndAuth();
+        HttpHeaders stranger = browser(registerAndAuth());
+        String analysisId = createAnalysis(owner);
+        storeReport(analysisId);
+
+        String theirs = rest.exchange("/api/analyses/" + analysisId + "/report", HttpMethod.GET,
+                new HttpEntity<>(stranger), String.class).getHeaders().getLocation().getQuery();
+        UUID random = UUID.randomUUID();
+        String missing = rest.exchange("/api/analyses/" + random + "/report", HttpMethod.GET,
+                new HttpEntity<>(stranger), String.class).getHeaders().getLocation().getQuery();
+        assertThat(theirs).isEqualTo("analysisId=" + analysisId + "&reason=not-found");
+        assertThat(missing).isEqualTo("analysisId=" + random + "&reason=not-found");
+    }
+
+    @Test
+    void aSignedOutBrowserIsSentToLoginWithASafeNext() {
+        HttpHeaders anon = new HttpHeaders();
+        anon.set("Sec-Fetch-Mode", "navigate");
+        UUID id = UUID.randomUUID();
+        ResponseEntity<String> resp = rest.exchange("/api/analyses/" + id + "/report?lang=en",
+                HttpMethod.GET, new HttpEntity<>(anon), String.class);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.FOUND);
+        assertThat(resp.getHeaders().getLocation()).hasToString(
+                "http://localhost:3000/en/login?next=/en/analyses/" + id);
+    }
+
+    @Test
+    void aSignedOutApiClientStillGets401() {
+        ResponseEntity<String> resp = rest.getForEntity("/api/analyses/" + UUID.randomUUID() + "/report",
+                String.class);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void malformedIdsAre400() {
+        ResponseEntity<String> resp = rest.exchange("/api/analyses/not-a-uuid", HttpMethod.GET,
+                new HttpEntity<>(registerAndAuth()), String.class);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void reportUrlIsJsonForNativeClients() {
+        HttpHeaders auth = registerAndAuth();
+        String analysisId = createAnalysis(auth);
+        ResponseEntity<String> resp = rest.exchange("/api/analyses/" + analysisId + "/report-url",
+                HttpMethod.GET, new HttpEntity<>(auth), String.class);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(resp.getBody()).contains("No report has been generated");
+    }
+
+    /** A copy of the caller's headers as a browser navigation would send them. */
+    private static HttpHeaders browser(HttpHeaders api) {
+        HttpHeaders h = new HttpHeaders();
+        h.addAll(api);
+        h.set(HttpHeaders.ACCEPT, "text/html,application/xhtml+xml");
+        return h;
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────────
 
     private void storeReport(String analysisId) {

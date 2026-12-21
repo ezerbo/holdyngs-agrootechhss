@@ -17,7 +17,7 @@ mvn test               # Testcontainers integration tests (Postgres + PostGIS)
 ## Layout (`src/main/java/com/holdyngs/agrootechhss/`)
 | Package | Contents |
 |---|---|
-| `web/` | Controllers: `Auth`, `Farm`, `Analysis`, `Pricing`, `Admin`, `Webhook`, `InternalJob`, `InternalReference`, plus `ApiExceptionHandler` |
+| `web/` | Controllers: `Auth`, `Farm`, `Analysis`, `Pricing`, `Admin`, `Webhook`, `InternalJob`, `InternalReference`, `Crop` (public catalogue), plus `ApiExceptionHandler` |
 | `service/` | Business logic: `AuthService`, `AnalysisService`, `FarmService`, `JobService`, `PaymentService`, `PricingService`, `AdminService`, `MailService`, `JwtService`, `ReportStorageService` |
 | `domain/` | JPA entities: User, Farm, Analysis, AnalysisJob, AnalysisPrice, Payment, SoilResult, CropReco, Crop, Threshold, Report, AuthToken; `Enums.java` |
 | `repo/` | Spring Data repositories |
@@ -51,8 +51,13 @@ CORS, `WORKER_SERVICE_TOKEN`, S3/MinIO, SMTP, `PAYMENT_GATEWAY` (`mock` | `orang
 - **Payments**: only the webhook marks a payment PAID. When `ORANGE_MONEY_WEBHOOK_SECRET` is set,
   the webhook checks an HMAC-SHA256 `X-Signature` over the raw body. The `orange` gateway refuses to start without its credentials.
 - **Reports**: `GET /api/analyses/{id}/report` sends the owner a 302 to a 15-minute presigned S3 URL. Other users get a 404.
+  A browser navigation (`Sec-Fetch-Mode: navigate` or `Accept: text/html`) that can't be served is instead redirected to
+  `<FRONTEND_BASE_URL>/<fr|en>/report-unavailable?analysisId=&reason=not-found|not-ready|no-report|missing` (signed out: to
+  `/<locale>/login?next=`). `GET /api/analyses/{id}/report-url` returns `{url, expiresAt}` for native clients.
+- **Lists** return `PageResponse {items, page, size, totalElements, totalPages}` (`?page=` zero-based, `?size=` default 20, max 100,
+  fixed sort per endpoint, see `web/Paging`). `/internal/reference` stays unpaged for the worker.
 - **Ownership**: `GET /api/analyses/{id}` is scoped to the owner.
 
 ## Tests (`src/test/java/...`)
 All tests extend `AbstractIntegrationTest` (Testcontainers). The suites are AnalysisFlow, Auth, CropCatalogue, EmailVerification,
-FarmAndAnalysis, OrangeMoneyGatewayConfig, PaymentAndReport, ReportDownload, SeededAccounts, and WebhookSignature.
+FarmAndAnalysis, OrangeMoneyGatewayConfig, Pagination, PaymentAndReport, ReferenceRules, ReportDownload, SeededAccounts, and WebhookSignature.

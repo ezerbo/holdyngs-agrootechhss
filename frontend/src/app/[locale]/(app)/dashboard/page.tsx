@@ -2,8 +2,14 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { ArrowRight, CreditCard, Eye, Plus, Sprout } from 'lucide-react';
 import { analysesApi } from '@/lib/api';
-import type { AnalysisSummary } from '@/lib/types';
+import type { AnalysisSummary, Page } from '@/lib/types';
+import Pagination from '@/components/ui/Pagination';
+import { usePageParam } from '@/lib/usePageParam';
+
+const PAGE_SIZE = 9;   // a 3 x 3 grid
 
 const GRADIENT = 'linear-gradient(120deg,#1E7A3C 0 30%,#66BB6A 30% 55%,#F5A623 55% 70%,#FBC02D 70% 85%,#2E7D32 85%)';
 
@@ -19,16 +25,23 @@ export default function DashboardPage() {
   const locale = usePathname().split('/')[1] || 'fr';
   const fr = locale === 'fr';
   const router = useRouter();
-  const [analyses, setAnalyses] = useState<AnalysisSummary[]>([]);
+  const t = useTranslations('dashboardCount');
+  const [page, setPage] = usePageParam();
+  const [data, setData] = useState<Page<AnalysisSummary> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    analysesApi.list()
-      .then(setAnalyses)
+    setLoading(true);
+    analysesApi.list({ page, size: PAGE_SIZE })
+      .then(setData)
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
-  }, []);
+  }, [page]);
+
+  const analyses = data?.items ?? [];
+  // The count is every analysis the customer has, not just this page.
+  const count = String(data?.totalElements ?? 0).padStart(2, '0');
 
   const statusLabel = (s: string) => {
     if (fr) {
@@ -51,11 +64,11 @@ export default function DashboardPage() {
         <div>
           <p className="eyebrow mb-1">{fr ? 'Tableau de bord' : 'Dashboard'}</p>
           <h1 className="text-2xl font-black text-ink">
-            {fr ? 'Mes analyses' : 'My analyses'}
+            {data ? t('title', { count }) : (fr ? 'Mes analyses' : 'My analyses')}
           </h1>
         </div>
-        <Link href={`/${locale}/analyses/new`} className="btn btn-vert">
-          {fr ? '+ Nouvelle analyse' : '+ New analysis'}
+        <Link href={`/${locale}/analyses/new`} className="btn btn-vert btn-icon">
+          <Plus size={16} aria-hidden /> {fr ? 'Nouvelle analyse' : 'New analysis'}
         </Link>
       </div>
 
@@ -71,12 +84,12 @@ export default function DashboardPage() {
 
       {!loading && !error && analyses.length === 0 && (
         <div className="text-center py-24">
-          <p className="text-4xl mb-4">🌱</p>
+          <Sprout size={40} aria-hidden className="mx-auto mb-4 text-vert" />
           <p className="text-muted text-lg mb-6">
             {fr ? 'Aucune analyse pour l\'instant.' : 'No analyses yet.'}
           </p>
-          <Link href={`/${locale}/analyses/new`} className="btn btn-vert">
-            {fr ? 'Analyser mon premier terrain' : 'Analyse my first field'}
+          <Link href={`/${locale}/analyses/new`} className="btn btn-vert btn-icon">
+            <Plus size={16} aria-hidden /> {fr ? 'Analyser mon premier terrain' : 'Analyse my first field'}
           </Link>
         </div>
       )}
@@ -102,18 +115,20 @@ export default function DashboardPage() {
 
               <button
                 onClick={() => router.push(`/${locale}/analyses/${a.id}`)}
-                className="btn btn-ghost text-sm py-2"
+                className="btn btn-ghost btn-icon justify-center text-sm py-2"
               >
                 {a.status === 'DONE'
-                  ? (fr ? 'Voir les résultats →' : 'View results →')
+                  ? <><ArrowRight size={16} aria-hidden /> {fr ? 'Voir les résultats' : 'View results'}</>
                   : a.status === 'AWAITING_PAYMENT'
-                  ? (fr ? 'Finaliser le paiement' : 'Complete payment')
-                  : (fr ? 'Suivre l\'analyse' : 'Track analysis')}
+                  ? <><CreditCard size={16} aria-hidden /> {fr ? 'Finaliser le paiement' : 'Complete payment'}</>
+                  : <><Eye size={16} aria-hidden /> {fr ? 'Suivre l\'analyse' : 'Track analysis'}</>}
               </button>
             </div>
           ))}
         </div>
       )}
+
+      {!loading && <Pagination data={data} onChange={setPage} className="mt-8" />}
     </div>
   );
 }

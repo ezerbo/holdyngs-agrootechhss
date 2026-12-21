@@ -1,5 +1,6 @@
 'use client';
 import { Suspense, useState } from 'react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 
@@ -84,14 +85,16 @@ function MockCheckout() {
               </p>
             )}
             <div className="flex gap-3 flex-wrap">
-              <button className="btn btn-om" disabled={!ref || state === 'sending'}
+              <button className="btn btn-om btn-icon" disabled={!ref || state === 'sending'}
                 onClick={() => send('PAID')}>
+                <CheckCircle2 size={16} aria-hidden />
                 {state === 'sending'
                   ? (fr ? 'Traitement…' : 'Processing…')
                   : (fr ? 'Confirmer le paiement' : 'Confirm payment')}
               </button>
-              <button className="btn btn-ghost" disabled={!ref || state === 'sending'}
+              <button className="btn btn-ghost btn-icon" disabled={!ref || state === 'sending'}
                 onClick={() => send('FAILED')}>
+                <XCircle size={16} aria-hidden />
                 {fr ? 'Simuler un échec' : 'Simulate a failure'}
               </button>
             </div>

@@ -1,63 +1,118 @@
 {
   "nav": {
-    "home": "Home", "how": "How it works", "price": "Pricing", "contact": "Contact",
-    "login": "Log in", "register": "Get started", "dashboard": "Dashboard", "logout": "Log out"
+    "home": "Home",
+    "how": "How it works",
+    "price": "Pricing",
+    "contact": "Contact",
+    "login": "Log in",
+    "register": "Get started",
+    "dashboard": "Dashboard",
+    "logout": "Log out"
   },
   "hero": {
     "title": "Know your soil, choose the right crop!",
     "subtitle": "Satellite-powered soil analysis and crop recommendations for your farm.",
-    "cta1": "Analyze my land", "cta2": "How it works"
+    "cta1": "Analyze my land",
+    "cta2": "How it works"
   },
   "how": {
     "title": "How it works",
-    "step1": { "title": "Draw your farm", "desc": "Trace your field boundaries on the map." },
-    "step2": { "title": "Select crops", "desc": "Choose the crops you want to grow." },
-    "step3": { "title": "Get your analysis", "desc": "Receive satellite-derived soil data and suitability scores." }
+    "step1": {
+      "title": "Draw your farm",
+      "desc": "Trace your field boundaries on the map."
+    },
+    "step2": {
+      "title": "Select crops",
+      "desc": "Choose the crops you want to grow."
+    },
+    "step3": {
+      "title": "Get your analysis",
+      "desc": "Receive satellite-derived soil data and suitability scores."
+    }
   },
   "pricing": {
     "title": "Simple, flat pricing",
     "desc": "One fee per analysis. No subscription.",
     "cta": "Start your analysis"
   },
-  "stepper": { "parcel": "Field", "crops": "Crops", "payment": "Payment" },
+  "stepper": {
+    "parcel": "Field",
+    "crops": "Crops",
+    "payment": "Payment"
+  },
   "farm": {
     "title": "Draw your field",
     "instructions": "Click on the map to place boundary vertices. Close the polygon with the button below (min. 3 points).",
-    "name": "Field name", "namePlaceholder": "e.g. North field",
-    "area": "Area", "undo": "Undo", "reset": "Reset", "close": "Close polygon", "next": "Next"
+    "name": "Field name",
+    "namePlaceholder": "e.g. North field",
+    "area": "Area",
+    "undo": "Undo",
+    "reset": "Reset",
+    "close": "Close polygon",
+    "next": "Next"
   },
   "crops": {
     "title": "Select desired crops",
-    "search": "Search crops…", "selected": "selected",
-    "back": "Back", "next": "Next"
+    "search": "Search crops…",
+    "selected": "selected",
+    "back": "Back",
+    "next": "Next"
   },
   "payment": {
     "title": "Review & Pay",
-    "farm": "Field", "area": "Area", "crops": "Crops", "amount": "Amount",
-    "pay": "Pay with Orange Money", "back": "Back", "processing": "Processing…"
+    "farm": "Field",
+    "area": "Area",
+    "crops": "Crops",
+    "amount": "Amount",
+    "pay": "Pay with Orange Money",
+    "back": "Back",
+    "processing": "Processing…"
   },
   "auth": {
-    "name": "Full name", "email": "Email address", "password": "Password", "phone": "Phone number",
+    "name": "Full name",
+    "email": "Email address",
+    "password": "Password",
+    "phone": "Phone number",
     "login": {
-      "title": "Welcome back", "submit": "Log in",
-      "noAccount": "Don't have an account?", "register": "Sign up"
+      "title": "Welcome back",
+      "submit": "Log in",
+      "noAccount": "Don't have an account?",
+      "register": "Sign up"
     },
     "register": {
-      "title": "Create your account", "submit": "Create account",
-      "hasAccount": "Already have an account?", "login": "Log in"
+      "title": "Create your account",
+      "submit": "Create account",
+      "hasAccount": "Already have an account?",
+      "login": "Log in"
     }
   },
   "dashboard": {
-    "title": "My Analyses", "new": "New analysis",
+    "title": "My Analyses",
+    "new": "New analysis",
     "empty": "No analyses yet. Start by analyzing your land.",
-    "col": { "farm": "Field", "area": "Area (ha)", "status": "Status", "payment": "Payment", "date": "Date", "action": "" },
+    "col": {
+      "farm": "Field",
+      "area": "Area (ha)",
+      "status": "Status",
+      "payment": "Payment",
+      "date": "Date",
+      "action": ""
+    },
     "view": "View"
   },
   "status": {
-    "AWAITING_PAYMENT": "Awaiting payment", "QUEUED": "Queued",
-    "RUNNING": "Processing", "DONE": "Done", "FAILED": "Failed"
+    "AWAITING_PAYMENT": "Awaiting payment",
+    "QUEUED": "Queued",
+    "RUNNING": "Processing",
+    "DONE": "Done",
+    "FAILED": "Failed"
   },
-  "payment_status": { "PENDING": "Pending", "PAID": "Paid", "FAILED": "Failed", "REFUNDED": "Refunded" },
+  "payment_status": {
+    "PENDING": "Pending",
+    "PAID": "Paid",
+    "FAILED": "Failed",
+    "REFUNDED": "Refunded"
+  },
   "verdict": {
     "RECOMMENDED": "Recommended",
     "POSSIBLE_WITH_AMENDMENTS": "With amendments",
@@ -68,11 +123,90 @@
     "payNow": "Pay now",
     "refresh": "Refresh",
     "processing": "Your analysis is being processed…",
-    "soil": "Soil Analysis", "recommendations": "Crop Recommendations",
-    "accuracy": "Model Accuracy", "r2": "R²", "rmse": "RMSE",
+    "soil": "Soil Analysis",
+    "recommendations": "Crop Recommendations",
+    "accuracy": "Model Accuracy",
+    "r2": "R²",
+    "rmse": "RMSE",
     "downloadReport": "Download PDF Report",
-    "rank": "Rank", "crop": "Crop", "score": "Score", "verdict": "Verdict", "desired": "Desired",
-    "zone": "Zone", "areaHa": "Area (ha)", "element": "Element", "value": "Value", "rating": "Rating"
+    "rank": "Rank",
+    "crop": "Crop",
+    "score": "Score",
+    "verdict": "Verdict",
+    "desired": "Desired",
+    "zone": "Zone",
+    "areaHa": "Area (ha)",
+    "element": "Element",
+    "value": "Value",
+    "rating": "Rating"
   },
-  "footer": { "tagline": "Sow the data, harvest the future!" }
+  "footer": {
+    "tagline": "Sow the data, harvest the future!"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "edit": "Edit",
+    "add": "Add",
+    "delete": "Delete",
+    "saving": "Saving…",
+    "select": "Select"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "range": "{from}–{to} of {total}",
+    "page": "Page {page} of {pages}"
+  },
+  "userMenu": {
+    "open": "Account menu",
+    "signedInAs": "Signed in as",
+    "language": "Language",
+    "logout": "Log out",
+    "admin": "Administration",
+    "dashboard": "My dashboard"
+  },
+  "dashboardCount": {
+    "title": "My analyses ({count})"
+  },
+  "map": {
+    "expand": "Expand map",
+    "collapse": "Collapse map",
+    "dialog": "Full-screen zone map"
+  },
+  "reportError": {
+    "eyebrow": "PDF report",
+    "title": "Report not found",
+    "missing": "The report file for this analysis is no longer available. Contact us or run the analysis again.",
+    "generic": "We couldn’t find the requested report.",
+    "back": "Back to the analysis",
+    "dashboard": "Dashboard",
+    "not-found": "This analysis can’t be found, or it isn’t linked to your account.",
+    "not-ready": "The report isn’t ready yet: the analysis hasn’t finished. Come back in a few minutes.",
+    "no-report": "The analysis is done but no report was recorded. Contact us to have it regenerated."
+  },
+  "reference": {
+    "thresholdsHint": "Select a row, then click Edit (or double-click the row).",
+    "cropsHint": "Select a crop to edit or delete it.",
+    "editThreshold": "Edit threshold: {element}",
+    "addCrop": "Add a crop",
+    "editCrop": "Edit crop: {name}",
+    "thresholdSaved": "Threshold saved. The next analyses will use it.",
+    "cropSaved": "Catalogue updated.",
+    "cropDeleted": "Crop deleted.",
+    "confirmDelete": "Delete the crop “{name}”?",
+    "ruleLowBelowAcceptable": "“Low ≤” must be below “Acceptable ≤”.",
+    "ruleRangeNeedsOptimum": "An optimal range needs both an optimal min and an optimal max.",
+    "ruleRangeOrder": "Keep the order: Low ≤ Optimal min ≤ Optimal max ≤ Acceptable.",
+    "rangeHint": "Optimal range: Low ≤ Optimal min ≤ Optimal max ≤ Acceptable.",
+    "renameWarning": "Careful: results already computed refer to the crop by name. Renaming it can detach those results; prefer adding a new crop.",
+    "deleteTitle": "Delete crop"
+  },
+  "results": {
+    "failedTitle": "The analysis failed",
+    "failedBody": "We couldn’t finish processing your field. Our team has been notified; contact us if the problem persists.",
+    "download": "Download PDF report"
+  }
 }

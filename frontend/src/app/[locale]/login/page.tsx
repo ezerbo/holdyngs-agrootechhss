@@ -2,12 +2,20 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { LogIn } from 'lucide-react';
 import { authApi } from '@/lib/api';
+import { useSession } from '@/lib/session';
+
+/** Only same-site paths: "/fr/..." yes, "//evil.com" or "https://..." no. */
+function safeNext(raw: string | null): string | null {
+  return raw && raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/\\') ? raw : null;
+}
 
 export default function LoginPage() {
   const locale = usePathname().split('/')[1] || 'fr';
   const fr = locale === 'fr';
   const router = useRouter();
+  const { refresh } = useSession();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -18,8 +26,11 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const auth = await authApi.login(form.email, form.password);
+      await refresh();
+      // Back to where a signed-out visitor was heading (e.g. a report link), if it's ours.
+      const next = safeNext(new URLSearchParams(window.location.search).get('next'));
       // Admins run the service, they don't buy analyses — send them to the back office.
-      router.push(auth.role === 'ADMIN' ? `/${locale}/admin` : `/${locale}/dashboard`);
+      router.push(next ?? (auth.role === 'ADMIN' ? `/${locale}/admin` : `/${locale}/dashboard`));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : (fr ? 'Connexion échouée' : 'Login failed'));
     } finally {
@@ -54,8 +65,8 @@ export default function LoginPage() {
           </p>
 
           <button type="submit" disabled={loading}
-            className="btn btn-vert w-full disabled:opacity-50">
-            {loading ? '…' : (fr ? 'Se connecter' : 'Sign in')}
+            className="btn btn-vert btn-icon justify-center w-full disabled:opacity-50">
+            <LogIn size={16} aria-hidden /> {loading ? '…' : (fr ? 'Se connecter' : 'Sign in')}
           </button>
         </form>
 

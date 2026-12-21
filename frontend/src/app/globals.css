@@ -40,4 +40,17 @@
   .chip      { @apply inline-block text-xs font-bold px-3 py-1 rounded-full; }
   .score-bar { @apply h-2 rounded-full bg-ligne overflow-hidden; }
   .wrap      { @apply max-w-wrap mx-auto px-5; }
+  /* Buttons that carry a lucide icon next to their label. */
+  .btn-icon  { @apply inline-flex items-center gap-2; }
+  .btn:disabled { @apply opacity-40 cursor-not-allowed; transform: none; }
+  .btn-danger { @apply bg-white text-[#B3261E] border-2 border-[#B3261E]; }
+  .icon-btn  { @apply inline-flex items-center justify-center w-9 h-9 rounded-full text-muted hover:bg-vert-clair hover:text-foret transition-colors; }
+  .pager-btn { @apply inline-flex items-center justify-center w-9 h-9 rounded-full border border-ligne bg-white text-foret hover:bg-vert-clair transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white; }
+  .field     { @apply flex flex-col gap-1; }
+  .field > span { @apply text-xs font-bold text-ink; }
+  .input     { @apply border border-ligne rounded-xl px-3 py-2 text-sm; }
 }
+
+/* Native <dialog> (components/ui/Modal): centred, with a dimmed backdrop. */
+dialog.modal { margin: auto; }
+dialog.modal::backdrop { background: rgb(0 0 0 / 0.4); }

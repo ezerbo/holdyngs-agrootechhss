@@ -78,8 +78,8 @@ class CropCatalogueTest extends AbstractIntegrationTest {
     }
 
     private List<CropView> crops() {
-        return rest.exchange("/api/admin/crops", HttpMethod.GET, new HttpEntity<>(admin()),
-                new ParameterizedTypeReference<List<CropView>>() {}).getBody();
+        return rest.exchange("/api/admin/crops?size=100", HttpMethod.GET, new HttpEntity<>(admin()),
+                new ParameterizedTypeReference<PageResponse<CropView>>() {}).getBody().items();
     }
 
     private HttpHeaders admin() {

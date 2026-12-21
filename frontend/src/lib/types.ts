@@ -1,7 +1,15 @@
 export type AuthResponse = {
   accessToken: string; role: string; email: string; emailVerified: boolean;
 };
-export type MeResponse = { email: string; role: string; emailVerified: boolean };
+export type MeResponse = {
+  email: string; role: string; emailVerified: boolean; name: string | null; preferredLocale: string | null;
+};
+
+/** One page of a list endpoint; `page` is zero-based, `totalElements` counts every row. */
+export type Page<T> = {
+  items: T[]; page: number; size: number; totalElements: number; totalPages: number;
+};
+export type PageParams = { page?: number; size?: number };
 export type FarmView = { id: string; name: string; areaHa: number; source: string };
 export type AnalysisSummary = {
   id: string; farmName: string; areaHa: number;

@@ -6,6 +6,8 @@ import com.holdyngs.agrootechhss.domain.*;
 import com.holdyngs.agrootechhss.dto.Dtos.*;
 import com.holdyngs.agrootechhss.repo.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -49,14 +51,21 @@ public class AnalysisService {
         return summary(a, farm, null);
     }
 
-    public List<AnalysisSummary> mine(UUID userId) {
-        List<AnalysisSummary> out = new ArrayList<>();
-        for (Analysis a : analyses.findByUserIdOrderByRequestedAtDesc(userId)) {
-            Farm f = farms.findById(a.getFarmId()).orElse(null);
-            Payment p = payments.findByAnalysisId(a.getId()).orElse(null);
-            out.add(summary(a, f, p));
-        }
-        return out;
+    public PageResponse<AnalysisSummary> mine(UUID userId, Pageable pageable) {
+        return summaries(analyses.findByUserId(userId, pageable));
+    }
+
+    /** Maps a page of analyses with two batch lookups (farms, payments) instead of 2 per row. */
+    public PageResponse<AnalysisSummary> summaries(Page<Analysis> page) {
+        Set<UUID> farmIds = new HashSet<>();
+        Set<UUID> analysisIds = new HashSet<>();
+        page.forEach(a -> { farmIds.add(a.getFarmId()); analysisIds.add(a.getId()); });
+        Map<UUID, Farm> farmById = new HashMap<>();
+        farms.findAllById(farmIds).forEach(f -> farmById.put(f.getId(), f));
+        Map<UUID, Payment> paymentByAnalysis = new HashMap<>();
+        if (!analysisIds.isEmpty())
+            payments.findByAnalysisIdIn(analysisIds).forEach(p -> paymentByAnalysis.put(p.getAnalysisId(), p));
+        return PageResponse.of(page, a -> summary(a, farmById.get(a.getFarmId()), paymentByAnalysis.get(a.getId())));
     }
 
     /** Customer-facing detail: only the owner may read an analysis. */
@@ -107,21 +116,27 @@ public class AnalysisService {
                 p != null ? p.getStatus().name() : "—");
     }
 
-    /** Signed, time-limited link to the owner's PDF report. */
+    /**
+     * Signed, time-limited link to the owner's PDF report. Every failure is a
+     * {@link ReportUnavailableException} carrying why, so the controller can pick the page.
+     */
     public java.net.URL reportDownloadUrl(UUID userId, UUID analysisId) {
         Analysis a = analyses.findById(analysisId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Analysis not found"));
-        if (!a.getUserId().equals(userId))
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Analysis not found");
+                .filter(x -> x.getUserId().equals(userId))
+                .orElseThrow(() -> new ReportUnavailableException(ReportUnavailableException.Reason.NOT_FOUND,
+                        "Analysis not found"));
 
-        Report report = reports.findByAnalysisId(analysisId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "No report has been generated for this analysis yet"));
+        Report report = reports.findByAnalysisId(analysisId).orElseThrow(() ->
+                a.getStatus() == Enums.AnalysisStatus.DONE
+                        ? new ReportUnavailableException(ReportUnavailableException.Reason.NO_REPORT,
+                                "No report was recorded for this analysis")
+                        : new ReportUnavailableException(ReportUnavailableException.Reason.NOT_READY,
+                                "No report has been generated for this analysis yet"));
 
         // Don't hand out a link to an object that isn't there: the customer would land on
         // the storage provider's raw XML error instead of a download.
         if (!storage.exists(report.getPdfUrl()))
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+            throw new ReportUnavailableException(ReportUnavailableException.Reason.MISSING,
                     "The report file for this analysis is no longer available. "
                     + "Please run the analysis again.");
 
@@ -129,6 +144,12 @@ public class AnalysisService {
         String filename = "HAGROTECHHS-" + slug(farm != null ? farm.getName() : "analyse")
                           + "-" + analysisId.toString().substring(0, 8) + ".pdf";
         return storage.downloadUrl(report.getPdfUrl(), filename);
+    }
+
+    /** For native clients: the signed URL plus when it stops working. */
+    public ReportUrlResponse reportUrl(UUID userId, UUID analysisId) {
+        java.time.OffsetDateTime expiresAt = java.time.OffsetDateTime.now().plus(storage.ttl());
+        return new ReportUrlResponse(reportDownloadUrl(userId, analysisId).toString(), expiresAt.toString());
     }
 
     private static String slug(String raw) {

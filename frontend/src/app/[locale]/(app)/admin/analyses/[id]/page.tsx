@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import type { AnalysisDetail } from '@/lib/types';
 import { ZONE_COLORS } from '@/lib/zoneColors';
@@ -69,8 +70,8 @@ export default function AdminAnalysisDetailPage({ params }: { params: { id: stri
   return (
     <>
       <p className="mb-2">
-        <Link href={`/${locale}/admin`} className="text-vert font-bold hover:underline">
-          {fr ? '← Retour à la liste' : '← Back to the list'}
+        <Link href={`/${locale}/admin`} className="text-vert font-bold hover:underline inline-flex items-center gap-1">
+          <ArrowLeft size={16} aria-hidden /> {fr ? 'Retour à la liste' : 'Back to the list'}
         </Link>
       </p>
       <h1 className="text-2xl font-black text-ink mb-1">

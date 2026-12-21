@@ -2,6 +2,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { AlertTriangle, ArrowLeft, CreditCard, Download, Maximize2, Minimize2, RefreshCw } from 'lucide-react';
 import { analysesApi } from '@/lib/api';
 import type { AnalysisDetail, RecoView } from '@/lib/types';
 import { ZONE_COLORS } from '@/lib/zoneColors';
@@ -45,6 +47,22 @@ export default function AnalysisDetailPage({ params }: { params: { id: string } 
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState('');
+  const [mapExpanded, setMapExpanded] = useState(false);
+  const tMap = useTranslations('map');
+  const tRes = useTranslations('results');
+
+  // Expanded map: Escape collapses it and the page behind doesn't scroll.
+  useEffect(() => {
+    if (!mapExpanded) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMapExpanded(false); };
+    document.addEventListener('keydown', onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [mapExpanded]);
 
   const load = useCallback(() => {
     analysesApi.get(params.id)
@@ -108,8 +126,8 @@ export default function AnalysisDetailPage({ params }: { params: { id: string } 
     <div className="wrap py-10">
       {/* Back */}
       <button onClick={() => router.push(`/${locale}/dashboard`)}
-        className="text-sm text-muted hover:text-foret transition-colors mb-6 block">
-        ← {fr ? 'Tableau de bord' : 'Dashboard'}
+        className="text-sm text-muted hover:text-foret transition-colors mb-6 flex items-center gap-1">
+        <ArrowLeft size={16} aria-hidden /> {fr ? 'Tableau de bord' : 'Dashboard'}
       </button>
 
       {/* 4-step stepper */}
@@ -124,8 +142,8 @@ export default function AnalysisDetailPage({ params }: { params: { id: string } 
           </p>
         </div>
         {analysis.status === 'AWAITING_PAYMENT' && (
-          <button onClick={handlePay} disabled={paying} className="btn btn-om disabled:opacity-50">
-            {paying ? '…' : (fr ? 'Payer avec Orange Money' : 'Pay with Orange Money')}
+          <button onClick={handlePay} disabled={paying} className="btn btn-om btn-icon disabled:opacity-50">
+            <CreditCard size={16} aria-hidden /> {paying ? '…' : (fr ? 'Payer avec Orange Money' : 'Pay with Orange Money')}
           </button>
         )}
       </div>
@@ -147,8 +165,22 @@ export default function AnalysisDetailPage({ params }: { params: { id: string } 
               ? 'Votre analyse est en attente de paiement. Cliquez ci-dessous pour payer via Orange Money.'
               : 'Your analysis is awaiting payment. Click below to pay via Orange Money.'}
           </p>
-          <button onClick={handlePay} disabled={paying} className="btn btn-om w-full disabled:opacity-50">
-            {paying ? '…' : (fr ? 'Payer avec Orange Money' : 'Pay with Orange Money')}
+          <button onClick={handlePay} disabled={paying} className="btn btn-om btn-icon justify-center w-full disabled:opacity-50">
+            <CreditCard size={16} aria-hidden /> {paying ? '…' : (fr ? 'Payer avec Orange Money' : 'Pay with Orange Money')}
+          </button>
+        </div>
+      )}
+
+      {/* FAILED */}
+      {analysis.status === 'FAILED' && (
+        <div role="alert" className="card text-center py-12 max-w-xl mx-auto">
+          <div className="w-14 h-14 rounded-2xl bg-[#FDECEC] text-[#B3261E] flex items-center justify-center mx-auto mb-5">
+            <AlertTriangle size={28} aria-hidden />
+          </div>
+          <h2 className="font-black text-ink text-lg mb-2">{tRes('failedTitle')}</h2>
+          <p className="text-muted text-sm">{tRes('failedBody')}</p>
+          <button onClick={() => router.push(`/${locale}/dashboard`)} className="btn btn-ghost btn-icon mt-6 text-sm py-2">
+            <ArrowLeft size={16} aria-hidden /> {fr ? 'Tableau de bord' : 'Dashboard'}
           </button>
         </div>
       )}
@@ -165,8 +197,8 @@ export default function AnalysisDetailPage({ params }: { params: { id: string } 
               ? 'Nos modèles analysent vos données satellite. Résultats dans quelques minutes.'
               : 'Our models are analysing your satellite data. Results in a few minutes.'}
           </p>
-          <button onClick={load} className="btn btn-ghost mt-6 text-sm py-2">
-            {fr ? 'Rafraîchir' : 'Refresh'}
+          <button onClick={load} className="btn btn-ghost btn-icon mt-6 text-sm py-2">
+            <RefreshCw size={16} aria-hidden /> {fr ? 'Rafraîchir' : 'Refresh'}
           </button>
         </div>
       )}
@@ -179,12 +211,31 @@ export default function AnalysisDetailPage({ params }: { params: { id: string } 
             <div className="space-y-4">
               {/* Zone map — the real parcel boundary, with each zone's points clipped to it */}
               <div className="card">
-                <p className="eyebrow mb-4">{fr ? 'Carte des zones' : 'Zone map'}</p>
-                <ZoneMap
-                  farmGeojson={analysis.farmGeojson}
-                  zonesGeojson={analysis.zonesGeojson}
-                  locale={locale}
-                />
+                {/* Expanding only restyles this wrapper (fixed overlay); the map is never
+                    remounted, and ZoneMap re-measures Leaflet when `expanded` flips. */}
+                <div
+                  role={mapExpanded ? 'dialog' : undefined}
+                  aria-modal={mapExpanded || undefined}
+                  aria-label={mapExpanded ? tMap('dialog') : undefined}
+                  className={mapExpanded ? 'fixed inset-0 z-[1500] bg-white p-4 sm:p-6 flex flex-col' : ''}>
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <p className="eyebrow">{fr ? 'Carte des zones' : 'Zone map'}</p>
+                    <button type="button" onClick={() => setMapExpanded(x => !x)}
+                      className="btn btn-ghost btn-icon text-xs px-3 py-1.5"
+                      aria-pressed={mapExpanded}>
+                      {mapExpanded
+                        ? <><Minimize2 size={14} aria-hidden /> {tMap('collapse')}</>
+                        : <><Maximize2 size={14} aria-hidden /> {tMap('expand')}</>}
+                    </button>
+                  </div>
+                  <ZoneMap
+                    farmGeojson={analysis.farmGeojson}
+                    zonesGeojson={analysis.zonesGeojson}
+                    locale={locale}
+                    expanded={mapExpanded}
+                    heightClass={mapExpanded ? 'flex-1 min-h-0' : 'h-72'}
+                  />
+                </div>
 
                 {/* Legend */}
                 <div className="flex flex-wrap gap-3 mt-4">
@@ -296,9 +347,9 @@ export default function AnalysisDetailPage({ params }: { params: { id: string } 
 
           {/* PDF report — the API redirects to a short-lived signed URL for the object */}
           {analysis.reportUrl && (
-            <a href={`${process.env.NEXT_PUBLIC_API_BASE}/api/analyses/${analysis.id}/report`}
-              className="btn btn-vert inline-block">
-              {fr ? '↓ Télécharger le rapport PDF' : '↓ Download PDF report'}
+            <a href={analysesApi.reportHref(analysis.id, locale)}
+              className="btn btn-vert btn-icon">
+              <Download size={16} aria-hidden /> {tRes('download')}
             </a>
           )}
         </div>

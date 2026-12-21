@@ -102,6 +102,22 @@ class ReportDownloadTest extends AbstractIntegrationTest {
         assertThat(resp.getBody()).contains("no longer available");
     }
 
+    /** ...and a browser lands on the frontend's error page, not the provider's NoSuchKey XML. */
+    @Test
+    void aDanglingReportReferenceRedirectsABrowserToTheErrorPage() {
+        HttpHeaders auth = registerAndAuth();
+        auth.set("Sec-Fetch-Mode", "navigate");
+        String analysisId = createAnalysis(auth);
+        storeReportRow(analysisId, "reports/mock-report.pdf");   // never uploaded
+
+        ResponseEntity<String> resp = rest.exchange("/api/analyses/" + analysisId + "/report?lang=fr",
+                HttpMethod.GET, new HttpEntity<>(auth), String.class);
+
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.FOUND);
+        assertThat(resp.getHeaders().getLocation()).hasToString(
+                "http://localhost:3000/fr/report-unavailable?analysisId=" + analysisId + "&reason=missing");
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────────
 
     private void storeReportRow(String analysisId, String key) {

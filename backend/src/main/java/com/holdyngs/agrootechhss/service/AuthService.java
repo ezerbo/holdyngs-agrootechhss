@@ -68,7 +68,20 @@ public class AuthService {
     public MeResponse getMe(UUID userId) {
         User u = users.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-        return new MeResponse(u.getEmail(), u.getRole().name(), u.getEmailVerifiedAt() != null);
+        return toMe(u);
+    }
+
+    @Transactional
+    public MeResponse updateMe(UUID userId, UpdateMeRequest req) {
+        User u = users.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        u.setPreferredLocale(req.preferredLocale());
+        return toMe(users.save(u));
+    }
+
+    private static MeResponse toMe(User u) {
+        return new MeResponse(u.getEmail(), u.getRole().name(), u.getEmailVerifiedAt() != null,
+                u.getName(), u.getPreferredLocale());
     }
 
     // ---- email verification ----
@@ -81,7 +94,7 @@ public class AuthService {
             u.setEmailVerifiedAt(OffsetDateTime.now());
             users.save(u);
         }
-        return new MeResponse(u.getEmail(), u.getRole().name(), true);
+        return toMe(u);
     }
 
     /** Always succeeds from the caller's point of view — it must not reveal who has an account. */

@@ -62,7 +62,7 @@ function parseZones(zonesGeojson: string | null | undefined, ring: LngLat[] | nu
   });
 }
 
-function FitToRing({ ring }: { ring: LngLat[] }) {
+function FitToRing({ ring, expanded }: { ring: LngLat[]; expanded: boolean }) {
   const map = useMap();
 
   // The map sits inside a card in a flex/grid layout, so its container can still be
@@ -84,15 +84,33 @@ function FitToRing({ ring }: { ring: LngLat[] }) {
     map.fitBounds(bounds, { padding: [24, 24] });
   }, [map, ring]);
 
+  // Expanding/collapsing resizes the container in one go: re-measure, then re-frame the
+  // parcel for the new size. Wheel zoom only when the map owns the screen, so it never
+  // hijacks page scrolling in the inline card.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      map.invalidateSize();
+      if (ring.length >= 3) {
+        map.fitBounds(ring.map(([lng, lat]) => [lat, lng] as [number, number]), { padding: [24, 24] });
+      }
+    });
+    if (expanded) map.scrollWheelZoom.enable(); else map.scrollWheelZoom.disable();
+    return () => cancelAnimationFrame(id);
+  }, [map, ring, expanded]);
+
   return null;
 }
 
 export default function ZoneMap({
-  farmGeojson, zonesGeojson, locale = 'fr',
+  farmGeojson, zonesGeojson, locale = 'fr', expanded = false, heightClass = 'h-72',
 }: {
   farmGeojson: string | null | undefined;
   zonesGeojson: string | null | undefined;
   locale?: string;
+  /** Set by the results page's expand control; the map is never remounted for it. */
+  expanded?: boolean;
+  /** Height of the box the map fills (the map itself is always h-full). */
+  heightClass?: string;
 }) {
   const fr = locale === 'fr';
   const ring = useMemo(() => parseRing(farmGeojson), [farmGeojson]);
@@ -100,7 +118,7 @@ export default function ZoneMap({
 
   if (!ring) {
     return (
-      <div className="h-72 w-full rounded-xl border border-ligne bg-vert-clair flex items-center justify-center text-muted text-sm">
+      <div className={`${heightClass} w-full rounded-xl border border-ligne bg-vert-clair flex items-center justify-center text-muted text-sm`}>
         {fr ? 'Limites de la parcelle indisponibles' : 'Parcel boundary unavailable'}
       </div>
     );
@@ -109,19 +127,20 @@ export default function ZoneMap({
   const boundary = ring.map(([lng, lat]) => [lat, lng] as [number, number]);
 
   return (
+    <div className={`${heightClass} w-full`}>
     <MapContainer
       preferCanvas
       center={boundary[0]}
       zoom={16}
       scrollWheelZoom={false}
-      className="h-72 w-full z-0"
+      className="h-full w-full z-0"
       style={{ borderRadius: '12px', border: '1px solid #E1E8E1', overflow: 'hidden' }}
     >
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='© <a href="https://openstreetmap.org">OpenStreetMap</a>'
       />
-      <FitToRing ring={ring} />
+      <FitToRing ring={ring} expanded={expanded} />
 
       {/* The boundary the customer drew — every zone below must stay inside it. */}
       <Polygon
@@ -142,5 +161,6 @@ export default function ZoneMap({
         ));
       })}
     </MapContainer>
+    </div>
   );
 }

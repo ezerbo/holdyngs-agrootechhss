@@ -1,26 +1,37 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { Save } from 'lucide-react';
 import { adminApi, pricingApi } from '@/lib/api';
-import type { PriceView } from '@/lib/types';
+import type { Page, PriceView } from '@/lib/types';
+import Pagination from '@/components/ui/Pagination';
+import { usePageParam } from '@/lib/usePageParam';
+
+const PAGE_SIZE = 10;
 
 export default function AdminPricingPage() {
   const locale = usePathname().split('/')[1] || 'fr';
   const fr = locale === 'fr';
 
   const [current, setCurrent] = useState<PriceView | null>(null);
-  const [history, setHistory] = useState<PriceView[]>([]);
+  const [history, setHistory] = useState<Page<PriceView> | null>(null);
+  const [page, setPage] = usePageParam();
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
+  const loadHistory = useCallback(() => {
+    adminApi.pricingHistory({ page, size: PAGE_SIZE }).then(setHistory).catch(e => setError(e.message));
+  }, [page]);
+
   const load = () => {
     pricingApi.current().then(setCurrent).catch(e => setError(e.message));
-    adminApi.pricingHistory().then(setHistory).catch(e => setError(e.message));
+    if (page === 0) loadHistory(); else setPage(0);   // the new price lands on page 1
   };
 
-  useEffect(load, []);
+  useEffect(() => { pricingApi.current().then(setCurrent).catch(e => setError(e.message)); }, []);
+  useEffect(loadHistory, [loadHistory]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +105,8 @@ export default function AdminPricingPage() {
               className="border border-ligne rounded-xl px-3 py-2 text-sm"
               placeholder={fr ? 'Ex : ajustement saison 2026' : 'e.g. 2026 season adjustment'} />
           </label>
-          <button className="btn btn-vert self-start sm:col-span-2" disabled={saving}>
+          <button className="btn btn-vert btn-icon self-start sm:col-span-2" disabled={saving}>
+            <Save size={16} aria-hidden />
             {saving ? (fr ? 'Enregistrement…' : 'Saving…') : (fr ? 'Appliquer le prix' : 'Apply price')}
           </button>
         </form>
@@ -114,14 +126,14 @@ export default function AdminPricingPage() {
             </tr>
           </thead>
           <tbody>
-            {history.length === 0 && (
+            {history?.items.length === 0 && (
               <tr><td colSpan={4} className="px-4 py-8 text-center text-muted">—</td></tr>
             )}
-            {history.map((price, index) => (
+            {history?.items.map((price, index) => (
               <tr key={`${price.effectiveFrom}-${index}`} className="border-b border-ligne last:border-0">
                 <td className="px-4 py-3 font-bold text-ink">
                   {money(price.amountFcfa)}
-                  {index === 0 && (
+                  {index === 0 && history!.page === 0 && (
                     <span className="chip chip-done ml-2">{fr ? 'actuel' : 'current'}</span>
                   )}
                 </td>
@@ -135,6 +147,7 @@ export default function AdminPricingPage() {
           </tbody>
         </table>
       </div>
+      <Pagination data={history} onChange={setPage} className="mt-3" />
     </>
   );
 }

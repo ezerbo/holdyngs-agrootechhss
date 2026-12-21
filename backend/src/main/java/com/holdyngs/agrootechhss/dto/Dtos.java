@@ -4,6 +4,20 @@ import jakarta.validation.constraints.*;
 import java.util.List;
 
 public final class Dtos {
+    // ---- paging ----
+    /**
+     * One page of a list endpoint. {@code page} is zero-based; {@code totalElements} counts
+     * every matching row, not just this page, so the UI can show "My analyses (07)".
+     */
+    public record PageResponse<T>(List<T> items, int page, int size,
+                                  long totalElements, int totalPages) {
+        public static <E, T> PageResponse<T> of(org.springframework.data.domain.Page<E> p,
+                                                java.util.function.Function<E, T> map) {
+            return new PageResponse<>(p.getContent().stream().map(map).toList(),
+                    p.getNumber(), p.getSize(), p.getTotalElements(), p.getTotalPages());
+        }
+    }
+
     // ---- auth ----
     public record RegisterRequest(
             @NotBlank String name,
@@ -15,7 +29,12 @@ public final class Dtos {
 
     public record AuthResponse(String accessToken, String role, String email, boolean emailVerified) {}
 
-    public record MeResponse(String email, String role, boolean emailVerified) {}
+    /** {@code name} is the display name shown in the header's user menu. */
+    public record MeResponse(String email, String role, boolean emailVerified, String name,
+                             String preferredLocale) {}
+
+    /** PATCH /api/auth/me: the header's FR/EN switch; also drives emails and the PDF language. */
+    public record UpdateMeRequest(@NotBlank @Pattern(regexp = "fr|en") String preferredLocale) {}
 
     public record TokenRequest(@NotBlank String token) {}
 
@@ -53,6 +72,9 @@ public final class Dtos {
                                  int amountFcfa, String paymentStatus, String orangeTxnRef) {}
 
     // ---- payments ----
+    /** Signed report link for native clients that can't follow the browser redirect. */
+    public record ReportUrlResponse(String url, String expiresAt) {}
+
     public record PaySessionResponse(String paymentUrl, String orangeTxnRef, int amountFcfa) {}
     public record OrangeWebhook(String orangeTxnRef, String status) {} // signed header validated separately
 
@@ -82,6 +104,12 @@ public final class Dtos {
                                long analyses, String createdAt) {}
     /** Snapshot the worker pulls before scoring a job. */
     public record ReferenceData(List<ThresholdView> thresholds, List<CropView> crops) {}
+
+    // ---- native (mobile) sessions: cookieless, rotating refresh token ----
+    public record RefreshRequest(@NotBlank String refreshToken) {}
+    /** {@code expiresIn} is the access token lifetime in seconds. */
+    public record TokenPairResponse(String accessToken, String refreshToken, long expiresIn,
+                                    String role, String email, boolean emailVerified) {}
 
     private Dtos() {}
 }

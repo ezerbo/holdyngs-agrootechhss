@@ -1,8 +1,11 @@
 'use client';
 import Link from 'next/link';
+import { UserPlus } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { authApi } from '@/lib/api';
+import { useSession } from '@/lib/session';
+import { toE164 } from '@/lib/phone';
 
 const COUNTRY_CODES = [
   { code: '+226', flag: '🇧🇫', name: 'Burkina Faso' },
@@ -21,6 +24,7 @@ export default function RegisterPage() {
   const locale = usePathname().split('/')[1] || 'fr';
   const fr = locale === 'fr';
   const router = useRouter();
+  const { refresh } = useSession();
   const [form, setForm] = useState({ name: '', email: '', password: '', phone: '' });
   const [dialCode, setDialCode] = useState('+226');
   const [error, setError] = useState('');
@@ -31,8 +35,9 @@ export default function RegisterPage() {
     setError('');
     setLoading(true);
     try {
-      const phone = `${dialCode}${form.phone.replace(/^0/, '')}`;
+      const phone = toE164(dialCode, form.phone);
       await authApi.register({ ...form, phone, preferredLocale: locale });
+      await refresh();
       router.push(`/${locale}/dashboard`);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : (fr ? 'Inscription échouée' : 'Registration failed'));
@@ -105,8 +110,8 @@ export default function RegisterPage() {
           </div>
 
           <button type="submit" disabled={loading}
-            className="btn btn-vert w-full disabled:opacity-50">
-            {loading ? '…' : (fr ? "S'inscrire" : 'Create account')}
+            className="btn btn-vert btn-icon justify-center w-full disabled:opacity-50">
+            <UserPlus size={16} aria-hidden /> {loading ? '…' : (fr ? "S'inscrire" : 'Create account')}
           </button>
         </form>
 

@@ -44,6 +44,12 @@ public class AuthController {
         return auth.getMe(UUID.fromString(userId));
     }
 
+    @PatchMapping("/me")
+    public MeResponse updateMe(@AuthenticationPrincipal String userId,
+                               @Valid @RequestBody UpdateMeRequest req) {
+        return auth.updateMe(UUID.fromString(userId), req);
+    }
+
     @PostMapping("/logout")
     public void logout(HttpServletResponse response) {
         response.addHeader(HttpHeaders.SET_COOKIE,

@@ -4,6 +4,9 @@ import com.holdyngs.agrootechhss.domain.*;
 import com.holdyngs.agrootechhss.dto.Dtos.*;
 import com.holdyngs.agrootechhss.repo.*;
 import jakarta.persistence.criteria.Predicate;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -21,15 +24,19 @@ public class AdminService {
     private final UserRepository users;
     private final ThresholdRepository thresholds;
     private final CropRepository crops;
+    private final AnalysisService analysisService;
 
     public AdminService(AnalysisRepository analyses, FarmRepository farms, PaymentRepository payments,
-                        UserRepository users, ThresholdRepository thresholds, CropRepository crops) {
+                        UserRepository users, ThresholdRepository thresholds, CropRepository crops,
+                        AnalysisService analysisService) {
         this.analyses = analyses; this.farms = farms; this.payments = payments;
         this.users = users; this.thresholds = thresholds; this.crops = crops;
+        this.analysisService = analysisService;
     }
 
     // ---- analyses list with optional filters ----
-    public List<AnalysisSummary> analyses(String from, String to, String email, String status) {
+    public PageResponse<AnalysisSummary> analyses(String from, String to, String email, String status,
+                                                  Pageable pageable) {
         UUID userId = null;
         if (email != null && !email.isBlank()) {
             userId = users.findByEmail(email.toLowerCase()).map(User::getId).orElse(UUID.randomUUID()); // no match -> none
@@ -46,53 +53,92 @@ public class AdminService {
                 ps.add(cb.lessThanOrEqualTo(root.get("requestedAt"), OffsetDateTime.parse(to)));
             return cb.and(ps.toArray(new Predicate[0]));
         };
-        List<AnalysisSummary> out = new ArrayList<>();
-        for (Analysis a : analyses.findAll(spec)) {
-            Farm f = farms.findById(a.getFarmId()).orElse(null);
-            Payment p = payments.findByAnalysisId(a.getId()).orElse(null);
-            out.add(new AnalysisSummary(a.getId().toString(),
-                    f != null ? f.getName() : "?", f != null ? f.getAreaHa().doubleValue() : 0,
-                    a.getStatus().name(), a.getRequestedAt().toString(),
-                    p != null ? p.getStatus().name() : "—"));
-        }
-        return out;
+        return analysisService.summaries(analyses.findAll(spec, pageable));
     }
 
-    public List<CustomerView> customers() {
-        List<CustomerView> out = new ArrayList<>();
-        for (User u : users.findByRole(Enums.Role.CUSTOMER)) {
-            long n = analyses.findByUserIdOrderByRequestedAtDesc(u.getId()).size();
-            out.add(new CustomerView(u.getId().toString(), u.getName(), u.getEmail(),
-                    u.getPhone(), n, u.getCreatedAt().toString()));
-        }
-        return out;
+    /** Customer accounts, optionally filtered by a name / email / phone substring. */
+    public PageResponse<CustomerView> customers(String search, Pageable pageable) {
+        String needle = search == null ? "" : search.trim().toLowerCase();
+        Specification<User> spec = (root, q, cb) -> {
+            Predicate customer = cb.equal(root.get("role"), Enums.Role.CUSTOMER);
+            if (needle.isEmpty()) return customer;
+            String like = "%" + needle.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+            return cb.and(customer, cb.or(
+                    cb.like(cb.lower(root.get("name")), like, '\\'),
+                    cb.like(cb.lower(root.get("email")), like, '\\'),
+                    cb.like(root.get("phone"), like, '\\')));
+        };
+        var page = users.findAll(spec, pageable);
+        // One grouped count for the whole page rather than a query per customer.
+        Map<UUID, Long> counts = new HashMap<>();
+        List<UUID> ids = page.map(User::getId).getContent();
+        if (!ids.isEmpty())
+            for (Object[] row : analyses.countByUserIds(ids)) counts.put((UUID) row[0], (Long) row[1]);
+        return PageResponse.of(page, u -> new CustomerView(
+                u.getId().toString(), u.getName(), u.getEmail(), u.getPhone(),
+                counts.getOrDefault(u.getId(), 0L), u.getCreatedAt().toString()));
     }
 
     // ---- thresholds ----
+    /** Full list: the worker's reference snapshot needs every row. */
     public List<ThresholdView> listThresholds() {
-        return thresholds.findAll().stream().map(t -> new ThresholdView(
+        return thresholds.findAll().stream().map(AdminService::toView).toList();
+    }
+
+    public PageResponse<ThresholdView> pageThresholds(Pageable pageable) {
+        return PageResponse.of(thresholds.findAll(pageable), AdminService::toView);
+    }
+
+    private static ThresholdView toView(Threshold t) {
+        return new ThresholdView(
                 t.getId().toString(), t.getElement(), t.getUnit(),
                 t.getLowMax().doubleValue(), t.getAcceptableMax().doubleValue(),
                 t.getDirection().name(),
                 t.getOptimalMin() != null ? t.getOptimalMin().doubleValue() : null,
-                t.getOptimalMax() != null ? t.getOptimalMax().doubleValue() : null)).toList();
+                t.getOptimalMax() != null ? t.getOptimalMax().doubleValue() : null);
     }
 
     public ThresholdView updateThreshold(UUID id, ThresholdUpdate u) {
         Threshold t = thresholds.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Threshold not found"));
+        Enums.ThresholdDirection direction = parse(Enums.ThresholdDirection.class, u.direction(), "direction");
+        validate(direction, u);
         t.setLowMax(BigDecimal.valueOf(u.lowMax()));
         t.setAcceptableMax(BigDecimal.valueOf(u.acceptableMax()));
-        t.setDirection(Enums.ThresholdDirection.valueOf(u.direction()));
+        t.setDirection(direction);
         t.setOptimalMin(u.optimalMin() != null ? BigDecimal.valueOf(u.optimalMin()) : null);
         t.setOptimalMax(u.optimalMax() != null ? BigDecimal.valueOf(u.optimalMax()) : null);
-        thresholds.save(t);
-        return listThresholds().stream().filter(v -> v.id().equals(id.toString())).findFirst().orElseThrow();
+        return toView(thresholds.save(t));
+    }
+
+    /**
+     * HIGHER / LOWER: lowMax must be below acceptableMax. RANGE: both optimum bounds are
+     * required and lowMax ≤ optimalMin ≤ optimalMax ≤ acceptableMax. The admin dialog
+     * mirrors these rules; this is the authority.
+     */
+    private static void validate(Enums.ThresholdDirection direction, ThresholdUpdate u) {
+        if (direction == Enums.ThresholdDirection.RANGE) {
+            if (u.optimalMin() == null || u.optimalMax() == null)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "A RANGE threshold needs both an optimal min and an optimal max");
+            if (!(u.lowMax() <= u.optimalMin() && u.optimalMin() <= u.optimalMax()
+                  && u.optimalMax() <= u.acceptableMax()))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "A RANGE threshold needs low max ≤ optimal min ≤ optimal max ≤ acceptable max");
+        } else if (u.lowMax() >= u.acceptableMax()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Low max must be below acceptable max");
+        }
     }
 
     // ---- crops ----
+    /** Full list: the worker's reference snapshot needs every row. */
     public List<CropView> listCrops() {
         return crops.findAll().stream().map(AdminService::toView).toList();
+    }
+
+    public PageResponse<CropView> pageCrops(Pageable pageable) {
+        return PageResponse.of(crops.findAll(pageable), AdminService::toView);
     }
 
     public CropView createCrop(CropUpsert u) {
@@ -139,5 +185,21 @@ public class AdminService {
         }
     }
 
-    public void deleteCrop(UUID id) { crops.deleteById(id); }
+    /** The customer-facing picker: the whole catalogue, by category then name. */
+    public List<CropView> catalogue() {
+        return crops.findAll(Sort.by("category", "name")).stream().map(AdminService::toView).toList();
+    }
+
+    /** A crop already used in recommendations can't be deleted: 409, not a 500 from the FK. */
+    public void deleteCrop(UUID id) {
+        Crop c = crops.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Crop not found"));
+        try {
+            crops.delete(c);
+            crops.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This crop is used by existing analysis results and can't be deleted");
+        }
+    }
 }

@@ -95,6 +95,9 @@ public class ReportStorageService {
         }
     }
 
+    /** How long a signed download URL stays valid. */
+    public Duration ttl() { return ttl; }
+
     /** A URL the customer's browser can follow directly, valid for {@link #ttl}. */
     public URL downloadUrl(String key, String downloadFilename) {
         GetObjectRequest get = GetObjectRequest.builder()

@@ -2,7 +2,9 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { farmsApi, analysesApi, pricingApi } from '@/lib/api';
+import { Check, CreditCard, ArrowLeft, ArrowRight, MapPinned, Smartphone } from 'lucide-react';
+import { farmsApi, analysesApi, pricingApi, cropsApi } from '@/lib/api';
+import type { CropView } from '@/lib/types';
 import type { FarmMapResult } from '@/components/FarmMap';
 
 const FarmMap = dynamic(() => import('@/components/FarmMap'), {
@@ -14,31 +16,20 @@ const FarmMap = dynamic(() => import('@/components/FarmMap'), {
   ),
 });
 
-type Crop = { id: string; fr: string; en: string; cat: string };
+/** French names for the seeded catalogue; crops an admin adds later show their own name. */
+const CROP_FR: Record<string, string> = {
+  Maize: 'Maïs', Sorghum: 'Sorgho', Millet: 'Mil', Rice: 'Riz',
+  Cowpea: 'Niébé', Groundnut: 'Arachide', Soybean: 'Soja', 'Common Bean': 'Haricot',
+  Tomato: 'Tomate', Onion: 'Oignon', Cabbage: 'Chou', Lettuce: 'Laitue',
+  Mango: 'Manguier', Cashew: 'Anacardier', Citrus: 'Agrumes', Papaya: 'Papayer',
+};
 
-const CROPS: Crop[] = [
-  { id: 'Maize',       fr: 'Maïs',       en: 'Maize',        cat: 'Céréales' },
-  { id: 'Sorghum',     fr: 'Sorgho',     en: 'Sorghum',      cat: 'Céréales' },
-  { id: 'Millet',      fr: 'Mil',        en: 'Millet',       cat: 'Céréales' },
-  { id: 'Rice',        fr: 'Riz',        en: 'Rice',         cat: 'Céréales' },
-  { id: 'Cowpea',      fr: 'Niébé',      en: 'Cowpea',       cat: 'Légumineuses' },
-  { id: 'Groundnut',   fr: 'Arachide',   en: 'Groundnut',    cat: 'Légumineuses' },
-  { id: 'Soybean',     fr: 'Soja',       en: 'Soybean',      cat: 'Légumineuses' },
-  { id: 'Common Bean', fr: 'Haricot',    en: 'Common Bean',  cat: 'Légumineuses' },
-  { id: 'Tomato',      fr: 'Tomate',     en: 'Tomato',       cat: 'Maraîcher' },
-  { id: 'Onion',       fr: 'Oignon',     en: 'Onion',        cat: 'Maraîcher' },
-  { id: 'Cabbage',     fr: 'Chou',       en: 'Cabbage',      cat: 'Maraîcher' },
-  { id: 'Lettuce',     fr: 'Laitue',     en: 'Lettuce',      cat: 'Maraîcher' },
-  { id: 'Mango',       fr: 'Manguier',   en: 'Mango',        cat: 'Fruitier' },
-  { id: 'Cashew',      fr: 'Anacardier', en: 'Cashew',       cat: 'Fruitier' },
-  { id: 'Citrus',      fr: 'Agrumes',    en: 'Citrus',       cat: 'Fruitier' },
-  { id: 'Papaya',      fr: 'Papayer',    en: 'Papaya',       cat: 'Fruitier' },
-];
-
-const CATS_FR = ['Céréales', 'Légumineuses', 'Maraîcher', 'Fruitier'];
-const CATS_EN = ['Cereals', 'Legumes', 'Market Garden', 'Fruits'];
-const CAT_MAP: Record<string, string> = {
-  Céréales: 'Cereals', Légumineuses: 'Legumes', Maraîcher: 'Market Garden', Fruitier: 'Fruits',
+const CATEGORIES = ['CEREAL', 'LEGUME', 'MARKET_GARDEN', 'FRUIT'];
+const CAT_LABEL: Record<string, { fr: string; en: string }> = {
+  CEREAL: { fr: 'Céréales', en: 'Cereals' },
+  LEGUME: { fr: 'Légumineuses', en: 'Legumes' },
+  MARKET_GARDEN: { fr: 'Maraîcher', en: 'Market Garden' },
+  FRUIT: { fr: 'Fruitier', en: 'Fruits' },
 };
 
 const STEPS_FR = ['Parcelle', 'Cultures', 'Paiement', 'Résultats'];
@@ -50,7 +41,6 @@ export default function NewAnalysisPage() {
   const router = useRouter();
 
   const steps = fr ? STEPS_FR : STEPS_EN;
-  const cats = fr ? CATS_FR : CATS_EN;
 
   // 0 = field+crops form, 1 = payment card
   const [uiStep, setUiStep] = useState(0);
@@ -64,8 +54,12 @@ export default function NewAnalysisPage() {
   // never derive it from the area here, or the quote won't match the invoice.
   const [price, setPrice] = useState<number | null>(null);
 
+  // The catalogue comes from the API so crops an admin adds show up here (and on mobile).
+  const [catalogue, setCatalogue] = useState<CropView[]>([]);
+
   useEffect(() => {
     pricingApi.current().then(p => setPrice(p.amountFcfa)).catch(() => setPrice(null));
+    cropsApi.list().then(setCatalogue).catch(e => setError(e.message));
   }, []);
 
   const toggle = (id: string) =>
@@ -126,10 +120,10 @@ export default function NewAnalysisPage() {
             {/* Map/GPS tabs */}
             <div className="flex gap-0 mb-4 rounded-xl border border-ligne overflow-hidden w-fit">
               <TabBtn active={mapTab === 'map'} onClick={() => setMapTab('map')}>
-                🗺 {fr ? 'Dessiner sur la carte' : 'Draw on map'}
+                <MapPinned size={14} aria-hidden className="inline -mt-0.5" /> {fr ? 'Dessiner sur la carte' : 'Draw on map'}
               </TabBtn>
               <TabBtn active={mapTab === 'gps'} onClick={() => setMapTab('gps')}>
-                📍 {fr ? 'Relevé GPS' : 'GPS walk'}
+                <Smartphone size={14} aria-hidden className="inline -mt-0.5" /> {fr ? 'Relevé GPS' : 'GPS walk'}
               </TabBtn>
             </div>
 
@@ -169,20 +163,24 @@ export default function NewAnalysisPage() {
               {fr ? 'Sélectionnez vos cultures' : 'Select your crops'}
             </h2>
 
-            {cats.map((cat, ci) => {
-              const catKey = fr ? cat : (Object.entries(CAT_MAP).find(([, v]) => v === cat)?.[0] ?? cat);
-              const cropsByCat = CROPS.filter(c => c.cat === catKey);
+            {CATEGORIES.map(cat => {
+              const cropsByCat = catalogue.filter(c => c.category === cat);
+              if (cropsByCat.length === 0) return null;
               return (
                 <div key={cat}>
-                  <p className="cat">{cat}</p>
+                  <p className="cat">{fr ? CAT_LABEL[cat].fr : CAT_LABEL[cat].en}</p>
                   <div className="flex flex-wrap gap-2 mb-2">
                     {cropsByCat.map(c => (
+                      // The API matches desired crops by their catalogue name.
                       <button
                         key={c.id}
-                        onClick={() => toggle(c.id)}
-                        className={`pick${selected.has(c.id) ? ' on' : ''}`}
+                        type="button"
+                        aria-pressed={selected.has(c.name)}
+                        onClick={() => toggle(c.name)}
+                        className={`pick inline-flex items-center gap-1${selected.has(c.name) ? ' on' : ''}`}
                       >
-                        {selected.has(c.id) ? '✔ ' : ''}{fr ? c.fr : c.en}
+                        {selected.has(c.name) && <Check size={14} aria-hidden />}
+                        {fr ? (CROP_FR[c.name] ?? c.name) : c.name}
                       </button>
                     ))}
                   </div>
@@ -201,9 +199,9 @@ export default function NewAnalysisPage() {
             <button
               onClick={() => setUiStep(1)}
               disabled={!canContinue}
-              className="btn btn-vert disabled:opacity-40"
+              className="btn btn-vert btn-icon disabled:opacity-40"
             >
-              {fr ? 'Continuer vers le paiement →' : 'Continue to payment →'}
+              {fr ? 'Continuer vers le paiement' : 'Continue to payment'} <ArrowRight size={16} aria-hidden />
             </button>
           </div>
         </div>
@@ -246,14 +244,14 @@ export default function NewAnalysisPage() {
               <p className="text-[#B3261E] text-sm bg-[#FDECEC] px-4 py-3 rounded-xl mb-4">{error}</p>
             )}
 
-            <button onClick={handlePay} disabled={loading} className="btn btn-om w-full disabled:opacity-50">
-              {loading ? '…' : (fr ? 'Payer avec Orange Money' : 'Pay with Orange Money')}
+            <button onClick={handlePay} disabled={loading} className="btn btn-om btn-icon justify-center w-full disabled:opacity-50">
+              <CreditCard size={16} aria-hidden /> {loading ? '…' : (fr ? 'Payer avec Orange Money' : 'Pay with Orange Money')}
             </button>
           </div>
 
           <button onClick={() => setUiStep(0)}
-            className="mt-4 text-sm text-muted hover:text-foret transition-colors block mx-auto">
-            ← {fr ? 'Modifier la parcelle' : 'Edit field'}
+            className="mt-4 text-sm text-muted hover:text-foret transition-colors flex items-center gap-1 mx-auto">
+            <ArrowLeft size={16} aria-hidden /> {fr ? 'Modifier la parcelle' : 'Edit field'}
           </button>
         </div>
       )}

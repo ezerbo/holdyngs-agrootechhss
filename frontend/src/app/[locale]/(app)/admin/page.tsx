@@ -2,8 +2,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ChevronRight, Filter } from 'lucide-react';
 import { adminApi } from '@/lib/api';
-import type { AnalysisSummary } from '@/lib/types';
+import type { AnalysisSummary, Page } from '@/lib/types';
+import Pagination from '@/components/ui/Pagination';
+import { usePageParam } from '@/lib/usePageParam';
+
+const PAGE_SIZE = 20;
 
 const STATUSES = ['AWAITING_PAYMENT', 'QUEUED', 'RUNNING', 'DONE', 'FAILED'];
 
@@ -31,7 +36,11 @@ export default function AdminAnalysesPage() {
   const label = (key: string) => LABELS[fr ? 'fr' : 'en'][key] ?? key;
 
   const [filters, setFilters] = useState({ from: '', to: '', email: '', status: '' });
-  const [rows, setRows] = useState<AnalysisSummary[]>([]);
+  // What the table shows: the form only takes effect when submitted.
+  const [applied, setApplied] = useState(filters);
+  const [page, setPage] = usePageParam();
+  const [data, setData] = useState<Page<AnalysisSummary> | null>(null);
+  const rows = data?.items ?? [];
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -39,21 +48,22 @@ export default function AdminAnalysesPage() {
     setLoading(true);
     setError('');
     try {
-      setRows(await adminApi.analyses({
+      setData(await adminApi.analyses({
         // The API expects ISO instants; a date input gives a plain day.
-        from: filters.from ? `${filters.from}T00:00:00Z` : undefined,
-        to: filters.to ? `${filters.to}T23:59:59Z` : undefined,
-        email: filters.email || undefined,
-        status: filters.status || undefined,
+        from: applied.from ? `${applied.from}T00:00:00Z` : undefined,
+        to: applied.to ? `${applied.to}T23:59:59Z` : undefined,
+        email: applied.email || undefined,
+        status: applied.status || undefined,
+        page, size: PAGE_SIZE,
       }));
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [applied, page]);
 
-  useEffect(() => { load(); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [load]);
 
   return (
     <>
@@ -63,7 +73,7 @@ export default function AdminAnalysesPage() {
 
       <form
         className="card mb-6 grid gap-4 md:grid-cols-5 items-end"
-        onSubmit={e => { e.preventDefault(); load(); }}
+        onSubmit={e => { e.preventDefault(); setApplied({ ...filters }); setPage(0); }}
       >
         <Field label={fr ? 'Du' : 'From'} type="date" value={filters.from}
           onChange={v => setFilters(f => ({ ...f, from: v }))} />
@@ -82,7 +92,9 @@ export default function AdminAnalysesPage() {
             {STATUSES.map(s => <option key={s} value={s}>{label(s)}</option>)}
           </select>
         </label>
-        <button className="btn btn-vert">{fr ? 'Filtrer' : 'Filter'}</button>
+        <button className="btn btn-vert btn-icon justify-center">
+          <Filter size={16} aria-hidden /> {fr ? 'Filtrer' : 'Filter'}
+        </button>
       </form>
 
       {error && (
@@ -124,8 +136,8 @@ export default function AdminAnalysesPage() {
                 <td className="px-4 py-3">{label(row.paymentStatus)}</td>
                 <td className="px-4 py-3 text-right">
                   <Link href={`/${locale}/admin/analyses/${row.id}`}
-                    className="text-vert font-bold hover:underline">
-                    {fr ? 'Détail →' : 'Detail →'}
+                    className="text-vert font-bold hover:underline inline-flex items-center gap-1">
+                    {fr ? 'Détail' : 'Detail'} <ChevronRight size={16} aria-hidden />
                   </Link>
                 </td>
               </tr>
@@ -133,6 +145,7 @@ export default function AdminAnalysesPage() {
           </tbody>
         </table>
       </div>
+      <Pagination data={data} onChange={setPage} className="mt-3" />
     </>
   );
 }

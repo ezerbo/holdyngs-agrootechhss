@@ -3,6 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { Circle, CircleMarker, MapContainer, TileLayer, Polygon, Marker, useMap, useMapEvents } from 'react-leaflet';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, LocateFixed, RotateCcw, Undo2 } from 'lucide-react';
 
 const markerIcon = L.icon({
   iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
@@ -203,30 +204,30 @@ export default function FarmMap({ onResult, locale = 'fr' }: { onResult: (r: Far
             onClick={() => setRequestId(n => n + 1)}
             disabled={status === 'locating'}
             title={fr ? 'Centrer la carte sur ma position' : 'Centre the map on my location'}
-            className="pick disabled:opacity-40"
+            type="button" className="pick inline-flex items-center gap-1.5 disabled:opacity-40"
           >
-            {fr ? '◎ Me localiser' : '◎ Locate me'}
+            <LocateFixed size={14} aria-hidden /> {fr ? 'Me localiser' : 'Locate me'}
           </button>
           <button
             onClick={() => setPts(p => p.slice(0, -1))}
             disabled={!pts.length}
-            className="pick disabled:opacity-40"
+            type="button" className="pick inline-flex items-center gap-1.5 disabled:opacity-40"
           >
-            {fr ? 'Annuler' : 'Undo'}
+            <Undo2 size={14} aria-hidden /> {fr ? 'Annuler' : 'Undo'}
           </button>
           <button
             onClick={() => setPts([])}
             disabled={!pts.length}
-            className="pick disabled:opacity-40"
+            type="button" className="pick inline-flex items-center gap-1.5 disabled:opacity-40"
           >
-            {fr ? 'Réinitialiser' : 'Reset'}
+            <RotateCcw size={14} aria-hidden /> {fr ? 'Réinitialiser' : 'Reset'}
           </button>
           <button
             onClick={confirm}
             disabled={pts.length < 3}
-            className="pick on disabled:opacity-40"
+            type="button" className="pick on inline-flex items-center gap-1.5 disabled:opacity-40"
           >
-            {fr ? 'Valider ✓' : 'Confirm ✓'}
+            <Check size={14} aria-hidden /> {fr ? 'Valider' : 'Confirm'}
           </button>
         </div>
       </div>

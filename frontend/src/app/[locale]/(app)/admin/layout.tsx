@@ -1,22 +1,16 @@
 'use client';
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { authApi } from '@/lib/api';
+import { usePathname } from 'next/navigation';
+import { useSession } from '@/lib/session';
 
 /** Admin area: the API enforces the role, this only keeps the UI honest. */
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const locale = pathname.split('/')[1] || 'fr';
   const fr = locale === 'fr';
-  const router = useRouter();
-  const [state, setState] = useState<'checking' | 'ok' | 'denied'>('checking');
-
-  useEffect(() => {
-    authApi.me()
-      .then(me => setState(me.role === 'ADMIN' ? 'ok' : 'denied'))
-      .catch(() => router.replace(`/${locale}/login`));
-  }, [locale, router]);
+  // (app)/layout already waits for an authenticated session before rendering this.
+  const { me } = useSession();
+  const state: 'checking' | 'ok' | 'denied' = !me ? 'checking' : me.role === 'ADMIN' ? 'ok' : 'denied';
 
   if (state === 'checking') {
     return (

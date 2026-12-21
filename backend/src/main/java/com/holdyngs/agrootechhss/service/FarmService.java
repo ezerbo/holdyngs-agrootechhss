@@ -5,6 +5,7 @@ import com.holdyngs.agrootechhss.domain.Enums;
 import com.holdyngs.agrootechhss.domain.Farm;
 import com.holdyngs.agrootechhss.dto.Dtos.*;
 import com.holdyngs.agrootechhss.repo.FarmRepository;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +40,14 @@ public class FarmService {
             f.setAreaHa(BigDecimal.valueOf(measured).setScale(2, RoundingMode.HALF_UP));
             farms.save(f);
         }
+        return toView(f);
+    }
+
+    public PageResponse<FarmView> mine(UUID userId, Pageable pageable) {
+        return PageResponse.of(farms.findByUserId(userId, pageable), FarmService::toView);
+    }
+
+    private static FarmView toView(Farm f) {
         return new FarmView(f.getId().toString(), f.getName(), f.getAreaHa().doubleValue(),
                 f.getSource().name());
     }

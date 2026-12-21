@@ -1,5 +1,6 @@
 'use client';
 import { Suspense, useState } from 'react';
+import { Save } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { authApi } from '@/lib/api';
@@ -98,7 +99,8 @@ function ResetPassword() {
               <p className="rounded-xl bg-[#FDECEC] text-[#B3261E] font-semibold px-4 py-3">{error}</p>
             )}
 
-            <button className="btn btn-vert self-start mt-2" disabled={saving}>
+            <button className="btn btn-vert btn-icon self-start mt-2" disabled={saving}>
+              <Save size={16} aria-hidden />
               {saving
                 ? (fr ? 'Enregistrement…' : 'Saving…')
                 : (fr ? 'Mettre à jour' : 'Update password')}

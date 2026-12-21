@@ -1,5 +1,6 @@
 'use client';
 import { Suspense, useEffect, useState } from 'react';
+import { Send } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { authApi } from '@/lib/api';
@@ -90,7 +91,8 @@ function VerifyEmail() {
                   className="border border-ligne rounded-xl px-4 py-3"
                   placeholder="awa@exemple.bf"
                 />
-                <button className="btn btn-vert self-start" disabled={resending}>
+                <button className="btn btn-vert btn-icon self-start" disabled={resending}>
+                  <Send size={16} aria-hidden />
                   {resending
                     ? (fr ? 'Envoi…' : 'Sending…')
                     : (fr ? 'Renvoyer le lien' : 'Resend the link')}

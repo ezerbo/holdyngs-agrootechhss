@@ -2,6 +2,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { SessionProvider } from '@/lib/session';
+import HtmlLang from '@/components/HtmlLang';
 
 export default async function LocaleLayout({
   children,
@@ -13,9 +15,12 @@ export default async function LocaleLayout({
   const messages = await getMessages();
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
-      <Navbar />
-      <main className="flex-1">{children}</main>
-      <Footer />
+      <HtmlLang locale={locale} />
+      <SessionProvider>
+        <Navbar />
+        <main className="flex-1">{children}</main>
+        <Footer />
+      </SessionProvider>
     </NextIntlClientProvider>
   );
 }

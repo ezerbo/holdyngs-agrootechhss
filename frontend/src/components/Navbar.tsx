@@ -2,8 +2,10 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { getEmail, isAuthed } from '@/lib/auth';
+import { ChevronDown, LogIn } from 'lucide-react';
 import { authApi } from '@/lib/api';
+import { useSession } from '@/lib/session';
+import UserMenu from './UserMenu';
 
 function Leaf({ inverted, company }: { inverted?: boolean; company?: boolean }) {
   return (
@@ -23,31 +25,25 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const locale = pathname.split('/')[1] || 'fr';
-  const [authed, setAuthed] = useState(false);
-  const [email, setEmail] = useState<string | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  useEffect(() => {
-    const e = getEmail();
-    const signedIn = isAuthed();
-    setAuthed(signedIn);
-    setEmail(e);
-    if (!signedIn) { setIsAdmin(false); return; }
-    // The cookie only carries the address; the role has to come from the API.
-    authApi.me().then(me => setIsAdmin(me.role === 'ADMIN')).catch(() => setIsAdmin(false));
-  }, [pathname]);
+  const { status, me, clear, update } = useSession();
+  const authed = status === 'authenticated';
+  const isAdmin = me?.role === 'ADMIN';
 
   const switchLocale = (l: string) => {
+    // Signed in: remember it on the account too, so emails and the PDF follow.
+    if (authed && me?.preferredLocale !== l) {
+      authApi.updateMe({ preferredLocale: l }).then(update).catch(() => { /* still switch the UI */ });
+    }
     const parts = pathname.split('/');
     parts[1] = l;
-    router.push(parts.join('/') || '/');
+    router.push((parts.join('/') || '/') + window.location.search);
   };
 
   const logout = async () => {
     try { await authApi.logout(); } catch { /* ignore */ }
-    setAuthed(false);
-    setEmail(null);
+    clear();
     router.push(`/${locale}/login`);
+    router.refresh();
   };
 
   if (authed) {
@@ -65,11 +61,8 @@ export default function Navbar() {
                 {locale === 'fr' ? 'Administration' : 'Admin'}
               </Link>
             )}
-            <span className="text-green-200 hidden sm:block text-xs truncate max-w-[180px]">{email}</span>
-            <button onClick={logout} className="text-green-300 hover:text-white transition-colors text-sm">
-              {locale === 'fr' ? 'Déconnexion' : 'Logout'}
-            </button>
-            <LocaleSwitcher locale={locale} switchLocale={switchLocale} dark />
+            <UserMenu name={me?.name ?? null} email={me?.email ?? null} locale={locale}
+              switchLocale={switchLocale} onLogout={logout} />
           </div>
         </div>
       </header>
@@ -103,8 +96,8 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3 text-sm ml-auto">
-          <Link href={`/${locale}/login`} className="text-ink hover:text-foret transition-colors hidden sm:block font-semibold">
-            {locale === 'fr' ? 'Connexion' : 'Login'}
+          <Link href={`/${locale}/login`} className="text-ink hover:text-foret transition-colors hidden sm:flex items-center gap-1.5 font-semibold">
+            <LogIn size={16} aria-hidden /> {locale === 'fr' ? 'Connexion' : 'Login'}
           </Link>
           <Link href={`/${locale}/register`} className="btn btn-vert">
             {locale === 'fr' ? 'Commencer' : 'Get started'}
@@ -149,7 +142,7 @@ function ServicesMenu({ locale }: { locale: string }) {
         className="flex items-center gap-1 font-semibold text-ink hover:text-foret transition-colors"
       >
         Services
-        <span aria-hidden className={`text-[.65rem] transition-transform ${open ? 'rotate-180' : ''}`}>▼</span>
+        <ChevronDown size={14} aria-hidden className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (

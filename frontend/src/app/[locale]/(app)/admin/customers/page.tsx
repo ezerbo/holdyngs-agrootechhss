@@ -1,45 +1,60 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { Search } from 'lucide-react';
 import { adminApi } from '@/lib/api';
-import type { CustomerView } from '@/lib/types';
+import type { CustomerView, Page } from '@/lib/types';
+import Pagination from '@/components/ui/Pagination';
+import { usePageParam } from '@/lib/usePageParam';
+
+const PAGE_SIZE = 20;
 
 export default function AdminCustomersPage() {
   const locale = usePathname().split('/')[1] || 'fr';
   const fr = locale === 'fr';
 
-  const [customers, setCustomers] = useState<CustomerView[]>([]);
+  const [data, setData] = useState<Page<CustomerView> | null>(null);
   const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+  const [page, setPage] = usePageParam();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
+  // Search runs server-side (it has to, with paging); debounce the keystrokes.
   useEffect(() => {
-    adminApi.customers()
-      .then(setCustomers)
+    const id = setTimeout(() => {
+      if (search.trim() !== query) { setQuery(search.trim()); setPage(0); }
+    }, 300);
+    return () => clearTimeout(id);
+  }, [search, query, setPage]);
+
+  useEffect(() => {
+    setLoading(true);
+    adminApi.customers({ q: query || undefined, page, size: PAGE_SIZE })
+      .then(setData)
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
-  }, []);
+  }, [query, page]);
 
-  const needle = search.trim().toLowerCase();
-  const visible = needle
-    ? customers.filter(c =>
-        c.name.toLowerCase().includes(needle) ||
-        c.email.toLowerCase().includes(needle) ||
-        c.phone.includes(needle))
-    : customers;
+  const visible = data?.items ?? [];
+  const total = data?.totalElements ?? 0;
 
   return (
     <>
       <h1 className="text-2xl font-black text-ink mb-1">{fr ? 'Clients' : 'Customers'}</h1>
       <p className="text-muted mb-6">
-        {fr ? `${customers.length} compte(s) client.` : `${customers.length} customer account(s).`}
+        {fr ? `${total} compte(s) client.` : `${total} customer account(s).`}
       </p>
 
-      <input
-        value={search} onChange={e => setSearch(e.target.value)}
-        className="border border-ligne rounded-xl px-4 py-3 mb-4 w-full max-w-sm text-sm"
-        placeholder={fr ? 'Rechercher un nom, e-mail ou téléphone…' : 'Search name, email or phone…'}
-      />
+      <label className="relative block mb-4 w-full max-w-sm">
+        <Search size={16} aria-hidden className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+        <input
+          type="search" value={search} onChange={e => setSearch(e.target.value)}
+          aria-label={fr ? 'Rechercher' : 'Search'}
+          className="border border-ligne rounded-xl pl-10 pr-4 py-3 w-full text-sm"
+          placeholder={fr ? 'Rechercher un nom, e-mail ou téléphone…' : 'Search name, email or phone…'}
+        />
+      </label>
 
       {error && (
         <p className="rounded-xl bg-[#FDECEC] text-[#B3261E] font-semibold px-4 py-3 mb-4">{error}</p>
@@ -65,7 +80,7 @@ export default function AdminCustomersPage() {
                 {fr ? 'Aucun client trouvé.' : 'No customer found.'}
               </td></tr>
             )}
-            {visible.map(customer => (
+            {!loading && visible.map(customer => (
               <tr key={customer.id} className="border-b border-ligne last:border-0">
                 <td className="px-4 py-3 font-bold text-ink">{customer.name}</td>
                 <td className="px-4 py-3">{customer.email}</td>
@@ -79,6 +94,7 @@ export default function AdminCustomersPage() {
           </tbody>
         </table>
       </div>
+      <Pagination data={data} onChange={setPage} className="mt-3" />
     </>
   );
 }

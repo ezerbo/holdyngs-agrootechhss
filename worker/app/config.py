@@ -7,12 +7,12 @@ POLL_SECONDS = int(os.getenv("POLL_SECONDS", "10"))
 
 # With no Copernicus credentials the satellite fetch is replaced by a deterministic
 # synthetic scene so the rest of the pipeline still runs end to end locally.
-MOCK_MODE = os.getenv("MOCK_MODE", "true").strip().lower() == "false"
+MOCK_MODE = os.getenv("MOCK_MODE", "true").strip().lower() == "true"
 
 # OAuth2 client credentials of a Sentinel Hub client created in the Copernicus Data Space
 # dashboard (client ids start with "sh-"). Secrets come from the environment only.
-COPERNICUS_CLIENT_ID = os.getenv("COPERNICUS_CLIENT_ID", "sh-a0705c3a-4539-4a9e-9edf-83f34dd5284c")
-COPERNICUS_CLIENT_SECRET = os.getenv("COPERNICUS_CLIENT_SECRET", "9JxbOR6ick7IoqVNi0u31hujnV93dDAzf0w3bIORcsAj3NoozKdfT28nNJdG73mBaDH9E9bbnAi9sLKWFgyEaf")
+COPERNICUS_CLIENT_ID = os.getenv("COPERNICUS_CLIENT_ID", "")
+COPERNICUS_CLIENT_SECRET = os.getenv("COPERNICUS_CLIENT_SECRET", "")
 COPERNICUS_TOKEN_URL = os.getenv(
     "COPERNICUS_TOKEN_URL",
     "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token")

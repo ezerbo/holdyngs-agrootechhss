@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Send } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { authApi } from '@/lib/api';
@@ -57,7 +58,8 @@ export default function ForgotPasswordPage() {
                 className="border border-ligne rounded-xl px-4 py-3"
                 placeholder="awa@exemple.bf"
               />
-              <button className="btn btn-vert self-start mt-2" disabled={sending}>
+              <button className="btn btn-vert btn-icon self-start mt-2" disabled={sending}>
+                <Send size={16} aria-hidden />
                 {sending
                   ? (fr ? 'Envoi…' : 'Sending…')
                   : (fr ? 'Envoyer le lien' : 'Send the link')}
