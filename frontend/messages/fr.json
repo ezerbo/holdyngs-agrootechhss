@@ -7,7 +7,11 @@
     "login": "Connexion",
     "register": "Commencer",
     "dashboard": "Tableau de bord",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "services": "Services",
+    "servicesSoil": "Analyse de sol par satellite",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
   },
   "hero": {
     "title": "Connaissez votre sol, choisissez la bonne culture !",
@@ -141,7 +145,11 @@
     "rating": "Notation"
   },
   "footer": {
-    "tagline": "Semons la donnée, récoltons le futur !"
+    "tagline": "Semons la donnée, récoltons le futur !",
+    "blurb": "Des données satellite au service de l'agriculture africaine.",
+    "navigation": "Navigation",
+    "contact": "Contact",
+    "rights": "Tous droits réservés"
   },
   "common": {
     "save": "Enregistrer",
@@ -208,5 +216,76 @@
     "failedTitle": "L’analyse a échoué",
     "failedBody": "Le traitement de votre parcelle n’a pas abouti. Notre équipe a été informée ; contactez-nous si le problème persiste.",
     "download": "Télécharger le rapport PDF"
+  },
+  "home": {
+    "offerEyebrow": "Ce que nous offrons",
+    "offerTitle": "Nos Produits & Services",
+    "offerIntro": "Des solutions agricoles complètes, de l'analyse du sol à la récolte, pour une agriculture durable et rentable.",
+    "new": "Nouveau",
+    "services": {
+      "hagrotechhs": {
+        "title": "HAGROTECHHS",
+        "desc": "Analyse de sol par satellite : pH, NPK, salinité et recommandations de cultures, avec rapport téléchargeable."
+      },
+      "soil": {
+        "title": "Analyse des Sols",
+        "desc": "Connaissez votre sol avant d'investir ! Ph, NPK, salinité — avec un plan de fertilité et un calendrier de fertilisation."
+      },
+      "fertilizer": {
+        "title": "Engrais Organiques",
+        "desc": "Biochar, Bokashi, Super Magro Liquide — restaurez la fertilité de vos sols et multipliez vos rendements durablement."
+      },
+      "citrus": {
+        "title": "Agrumes Hautement Rentables",
+        "desc": "Jusqu'à 600 kg/pied/an ! Orangers, tangelos, clémentiniers greffés + formation et fiche technique offertes."
+      },
+      "water": {
+        "title": "Recherche Géo-satellitaire",
+        "desc": "Trouvez l'eau sur votre terrain grâce au satellite. Forages à haut débit : plus de 10 m³/heure garantis."
+      },
+      "ponds": {
+        "title": "Bassins Piscicoles & Stockage",
+        "desc": "Bassins en feuilles galvanisées, garantie 3 ans. Pisciculture et irrigation assurées toute l'année."
+      },
+      "nursery": {
+        "title": "Pépinières Forestières",
+        "desc": "Moringa, baobab, acacia, flamboyant — espèces ligneuses, fertilitaires et ornementales pour vos reboisements."
+      },
+      "equipment": {
+        "title": "Équipements & Matériels",
+        "desc": "Fourniture de matériels agricoles modernes pour mécaniser et optimiser vos exploitations."
+      },
+      "irrigation": {
+        "title": "Aménagements Hydroagricoles",
+        "desc": "Conception et installation de systèmes d'irrigation adaptés pour maximiser la productivité de vos parcelles."
+      }
+    },
+    "soilImage": "Échantillon de sol analysé en laboratoire",
+    "soilEyebrow": "Analyse des Sols",
+    "soilTitle": "Sécurisez votre investissement agricole",
+    "soilP1": "Ne plantez jamais à l'aveugle ! Nous analysons les paramètres clés de votre sol : Ph, taux de NPK disponible, salinité, conductibilité électrique — et identifions les cultures les plus favorables.",
+    "soilP2": "Au-delà de l'analyse, vous recevez un plan de gestion de fertilité complet et un calendrier de fertilisation organique personnalisé.",
+    "soilQuote": "« En 14 mois, le Ph de notre sol est passé de 5,93 à 7,2 ! »",
+    "soilCta": "Faire analyser mon sol",
+    "waterEyebrow": "Recherche Géo-satellitaire",
+    "waterTitle": "Trouvez l'eau cachée sous votre terrain",
+    "waterP1": "Sans eau, pas de production rentable. À partir des coordonnées GPS de votre terrain, nous localisons les meilleures nappes souterraines.",
+    "waterP2": "Résultat : des forages à haut débit capables de fournir plus de 10 m³ d'eau par heure — de quoi irriguer vos parcelles toute l'année.",
+    "waterCta": "Lancer une recherche d'eau",
+    "waterImage": "Carte satellite de recherche d'eau souterraine",
+    "actionChip": "Passez à l'action",
+    "actionTitle1": "Chaque saison perdue",
+    "actionTitle2": "est un manque à gagner",
+    "actionP1Start": "Analyse de sol, engrais organiques, forages, bassins, agrumes greffés — ",
+    "actionP1Strong": "tout commence par un simple message",
+    "actionP2": "Notre équipe vous répond rapidement pour un devis gratuit et des conseils personnalisés adaptés à votre terrain et vos objectifs.",
+    "whatsappCta": "Discuter sur WhatsApp",
+    "contactTitle": "Nos Coordonnées",
+    "address": "Adresse",
+    "addressLine1": "Commune rurale de Bama, village de Sangoulema",
+    "phone": "Téléphone",
+    "web": "Web",
+    "legal": "Légal",
+    "ifu": "N° IFU"
   }
 }

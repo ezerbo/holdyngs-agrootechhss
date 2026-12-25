@@ -189,7 +189,7 @@ export default function FarmMap({ onResult, locale = 'fr' }: { onResult: (r: Far
         </p>
       )}
 
-      <div className="flex items-center justify-between text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="text-muted">
           {pts.length < 3
             ? fr
@@ -199,7 +199,7 @@ export default function FarmMap({ onResult, locale = 'fr' }: { onResult: (r: Far
               ? `~${ha.toFixed(2)} ha · ${pts.length} points`
               : `~${ha.toFixed(2)} ha · ${pts.length} points`}
         </span>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setRequestId(n => n + 1)}
             disabled={status === 'locating'}

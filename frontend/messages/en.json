@@ -7,7 +7,11 @@
     "login": "Log in",
     "register": "Get started",
     "dashboard": "Dashboard",
-    "logout": "Log out"
+    "logout": "Log out",
+    "services": "Services",
+    "servicesSoil": "Satellite soil analysis",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "hero": {
     "title": "Know your soil, choose the right crop!",
@@ -141,7 +145,11 @@
     "rating": "Rating"
   },
   "footer": {
-    "tagline": "Sow the data, harvest the future!"
+    "tagline": "Sow the data, harvest the future!",
+    "blurb": "Satellite data working for African agriculture.",
+    "navigation": "Navigation",
+    "contact": "Contact",
+    "rights": "All rights reserved"
   },
   "common": {
     "save": "Save",
@@ -208,5 +216,76 @@
     "failedTitle": "The analysis failed",
     "failedBody": "We couldn’t finish processing your field. Our team has been notified; contact us if the problem persists.",
     "download": "Download PDF report"
+  },
+  "home": {
+    "offerEyebrow": "What we offer",
+    "offerTitle": "Our Products & Services",
+    "offerIntro": "Complete farming solutions, from soil analysis to harvest, for sustainable and profitable agriculture.",
+    "new": "New",
+    "services": {
+      "hagrotechhs": {
+        "title": "HAGROTECHHS",
+        "desc": "Satellite soil analysis: pH, NPK, salinity and crop recommendations, with a downloadable report."
+      },
+      "soil": {
+        "title": "Soil Analysis",
+        "desc": "Know your soil before you invest! pH, NPK, salinity — with a fertility plan and a fertilization calendar."
+      },
+      "fertilizer": {
+        "title": "Organic Fertilizers",
+        "desc": "Biochar, Bokashi, liquid Super Magro — restore your soil's fertility and multiply your yields sustainably."
+      },
+      "citrus": {
+        "title": "High-Yield Citrus",
+        "desc": "Up to 600 kg per tree per year! Grafted orange, tangelo and clementine trees, plus free training and a technical guide."
+      },
+      "water": {
+        "title": "Geo-satellite Water Search",
+        "desc": "Find water on your land by satellite. High-flow boreholes: more than 10 m³ per hour guaranteed."
+      },
+      "ponds": {
+        "title": "Fish Ponds & Water Storage",
+        "desc": "Galvanized sheet tanks with a 3-year warranty. Fish farming and irrigation all year round."
+      },
+      "nursery": {
+        "title": "Tree Nurseries",
+        "desc": "Moringa, baobab, acacia, flame tree — woody, soil-improving and ornamental species for your reforestation."
+      },
+      "equipment": {
+        "title": "Equipment & Machinery",
+        "desc": "Modern farm equipment to mechanize and optimize your operations."
+      },
+      "irrigation": {
+        "title": "Irrigation Infrastructure",
+        "desc": "Design and installation of irrigation systems suited to your plots, to maximize their productivity."
+      }
+    },
+    "soilImage": "Soil sample analyzed in the laboratory",
+    "soilEyebrow": "Soil Analysis",
+    "soilTitle": "Secure your farming investment",
+    "soilP1": "Never plant blind! We analyze your soil's key parameters: pH, available NPK, salinity, electrical conductivity — and identify the crops best suited to it.",
+    "soilP2": "Beyond the analysis, you receive a complete fertility management plan and a personalized organic fertilization calendar.",
+    "soilQuote": "“In 14 months, our soil's pH went from 5.93 to 7.2!”",
+    "soilCta": "Get my soil analyzed",
+    "waterEyebrow": "Geo-satellite Water Search",
+    "waterTitle": "Find the water hidden beneath your land",
+    "waterP1": "Without water, there is no profitable production. From your land's GPS coordinates, we locate the best underground aquifers.",
+    "waterP2": "The result: high-flow boreholes that deliver more than 10 m³ of water per hour — enough to irrigate your plots all year round.",
+    "waterCta": "Start a water search",
+    "waterImage": "Satellite map of a groundwater search",
+    "actionChip": "Take action",
+    "actionTitle1": "Every lost season",
+    "actionTitle2": "is lost income",
+    "actionP1Start": "Soil analysis, organic fertilizers, boreholes, ponds, grafted citrus — ",
+    "actionP1Strong": "it all starts with a simple message",
+    "actionP2": "Our team replies quickly with a free quote and personalized advice for your land and your goals.",
+    "whatsappCta": "Chat on WhatsApp",
+    "contactTitle": "Contact details",
+    "address": "Address",
+    "addressLine1": "Bama rural commune, Sangoulema village",
+    "phone": "Phone",
+    "web": "Web",
+    "legal": "Legal",
+    "ifu": "IFU no."
   }
 }
